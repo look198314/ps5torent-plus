@@ -7,6 +7,7 @@
 [English](README.md) · [Русский](README.ru.md) · **Українська**
 
 [![ps5torent+](https://img.shields.io/github/v/release/look198314/ps5torent-plus?label=ps5torent%2B&color=d33e2c)](../../releases/latest)
+[![завантажень](https://img.shields.io/github/downloads/look198314/ps5torent-plus/total?label=%D0%B7%D0%B0%D0%B2%D0%B0%D0%BD%D1%82%D0%B0%D0%B6%D0%B5%D0%BD%D1%8C&color=8250df)](../../releases)
 [![ліцензія](https://img.shields.io/badge/%D0%BB%D1%96%D1%86%D0%B5%D0%BD%D0%B7%D1%96%D1%8F-GPL--3.0--or--later-2ea37a)](LICENSE)
 ![прошивка](https://img.shields.io/badge/%D0%BF%D1%80%D0%BE%D1%88%D0%B8%D0%B2%D0%BA%D0%B0%20PS5-14.00%E2%80%9314.42%20%7C%204.00%E2%80%9313.60%20%D0%B5%D0%BA%D1%81%D0%BF%D0%B5%D1%80%D0%B8%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE-2b64c9)
 ![інтерфейс](https://img.shields.io/badge/%D1%96%D0%BD%D1%82%D0%B5%D1%80%D1%84%D0%B5%D0%B9%D1%81-English%20%7C%20%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9%20%7C%20%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%81%D1%8C%D0%BA%D0%B0-555)
