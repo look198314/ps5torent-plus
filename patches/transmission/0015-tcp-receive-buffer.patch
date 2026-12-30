@@ -1,0 +1,58 @@
+Subject: TCP receive buffer of peers: 256 KB on the console
+
+--- a/libtransmission/net.cc
++++ b/libtransmission/net.cc
+@@ -191,6 +191,34 @@
+ 
+ namespace
+ {
++// ps5torent+: the console gives every TCP socket 64 KB to receive into and does not enlarge it, so one connection carries at most
++// 64 KB per round trip (1.5 MB/s at 43 ms, measured). Must be set before connect() and listen(): the window scale is agreed there.
++void enlarge_receive_buffer([[maybe_unused]] tr_socket_t fd)
++{
++#ifdef __PROSPERO__
++    int now = 0;
++    socklen_t len = sizeof(now);
++    for (int size = 256 * 1024; size > 64 * 1024; size /= 2)
++    {
++        if (getsockopt(fd, SOL_SOCKET, SO_RCVBUF, reinterpret_cast<char*>(&now), &len) == 0 && now >= size)
++        {
++            break;
++        }
++        if (setsockopt(fd, SOL_SOCKET, SO_RCVBUF, reinterpret_cast<char const*>(&size), sizeof(size)) == 0)
++        {
++            break;
++        }
++    }
++    if (static bool logged = false; !logged)
++    {
++        logged = true;
++        len = sizeof(now);
++        (void)getsockopt(fd, SOL_SOCKET, SO_RCVBUF, reinterpret_cast<char*>(&now), &len);
++        tr_logAddWarn(fmt::format("TCP receive buffer of peers: {}", now));
++    }
++#endif
++}
++
+ tr_socket_t createSocket(int domain, int type)
+ {
+     auto const sockfd = socket(domain, type, 0);
+@@ -266,6 +294,10 @@
+             tr_logAddDebug(fmt::format("Unable to set SO_RCVBUF on socket {}: {}", s, tr_net_strerror(sockerrno)));
+         }
+     }
++    else
++    {
++        enlarge_receive_buffer(s);
++    }
+ 
+     auto const [sock, addrlen] = socket_address.to_sockaddr();
+ 
+@@ -337,6 +369,7 @@
+     int optval = 1;
+     (void)setsockopt(fd, SOL_SOCKET, SO_KEEPALIVE, reinterpret_cast<char const*>(&optval), sizeof(optval));
+     (void)evutil_make_listen_socket_reuseable(fd);
++    enlarge_receive_buffer(fd); // the accepted connections inherit it
+ 
+     if (addr.is_ipv6() && tr_make_listen_socket_ipv6only(fd) == -1 &&
+         sockerrno != ENOPROTOOPT) // if the kernel doesn't support it, ignore it

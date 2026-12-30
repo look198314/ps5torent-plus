@@ -12,27 +12,27 @@ td{padding:10px 14px;border-top:1px solid #2a3340}tr:first-child td{border-top:0
 p{color:#9aa6b5;margin:8px 0}#err{color:#ffb4b4}
 </style></head><body><main>
 <a id="back" href="#"></a><h1 id="t"></h1><p id="hint"></p><button id="go"></button> <span id="st"></span><p id="err"></p>
-<table><tr><td id="l1"></td><td id="v1">—</td></tr><tr><td id="l2"></td><td id="v2">—</td></tr><tr><td id="l3"></td><td id="v3">—</td></tr><tr><td id="l4"></td><td id="v4">—</td></tr></table>
+<table><tr><td id="l1"></td><td id="v1">—</td></tr><tr><td id="l2"></td><td id="v2">—</td></tr><tr><td id="l3"></td><td id="v3">—</td></tr><tr><td id="l4"></td><td id="v4">—</td></tr><tr><td id="l5"></td><td id="v5">—</td></tr><tr><td id="l6"></td><td id="v6">—</td></tr><tr><td id="l7"></td><td id="v7">—</td></tr></table>
 <h2 id="t2"></h2><p id="hint2"></p>
-<table><tr><td id="l5"></td><td id="v5">—</td></tr><tr><td id="l6"></td><td id="v6">—</td></tr><tr><td id="l7"></td><td id="v7">—</td></tr><tr><td id="l8"></td><td id="v8">—</td></tr></table>
+<table><tr><td id="l8"></td><td id="v8">—</td></tr><tr><td id="l9"></td><td id="v9">—</td></tr><tr><td id="l10"></td><td id="v10">—</td></tr><tr><td id="l11"></td><td id="v11">—</td></tr></table>
 <p>ps5torent+ · look198314</p></main>
 <script>
 (function(){
 var T={
-en:{t:'Speed test',back:'← Downloads',hint:'Pause the downloads first. The test takes about 20 seconds: it downloads a part of the Ubuntu image and writes 512 MB to the internal drive (then deletes it).',go:'Start',net1:'Network, 1 connection…',net8:'Network, 8 connections…',disk:'Drive…',done:'Done',
-l:['Network, 1 connection','Network, 8 connections','Writing to the internal drive','TCP buffer','Written to the drive','Time spent writing','Time spent reading','Processor (100% = one core)'],t2:'During a download',hint2:'Average of the last 10 seconds of the running download. Close to 100% means that this is the limit.',mb:'MB/s',kb:'KB'},
-ru:{t:'Проверка скорости',back:'← Загрузки',hint:'Сначала остановите закачки. Проверка длится около 20 секунд: скачивается часть образа Ubuntu и записывается 512 МБ на внутренний накопитель (потом удаляется).',go:'Начать',net1:'Сеть, 1 соединение…',net8:'Сеть, 8 соединений…',disk:'Накопитель…',done:'Готово',
-l:['Сеть, 1 соединение','Сеть, 8 соединений','Запись на внутренний накопитель','Буфер TCP','Записывается на диск','Время, занятое записью','Время, занятое чтением','Процессор (100% = одно ядро)'],t2:'Во время закачки',hint2:'Среднее за последние 10 секунд идущей закачки. Значение около 100% означает, что ограничивает именно это.',mb:'МБ/с',kb:'КБ'},
-uk:{t:'Перевірка швидкості',back:'← Завантаження',hint:'Спочатку зупиніть завантаження. Перевірка триває близько 20 секунд: завантажується частина образу Ubuntu і записується 512 МБ на внутрішній накопичувач (потім видаляється).',go:'Почати',net1:'Мережа, 1 зʼєднання…',net8:'Мережа, 8 зʼєднань…',disk:'Накопичувач…',done:'Готово',
-l:['Мережа, 1 зʼєднання','Мережа, 8 зʼєднань','Запис на внутрішній накопичувач','Буфер TCP','Записується на диск','Час, зайнятий записом','Час, зайнятий читанням','Процесор (100% = одне ядро)'],t2:'Під час завантаження',hint2:'Середнє за останні 10 секунд завантаження. Значення близько 100% означає, що обмежує саме це.',mb:'МБ/с',kb:'КБ'}};
+en:{t:'Speed test',back:'← Downloads',hint:'Pause the downloads first. The test takes about 30 seconds: it downloads a part of the Ubuntu image and writes 512 MB to the internal drive (then deletes it).',go:'Start',net1:'Network, 1 connection…',net1b:'Network, big buffer…',net8:'Network, 8 connections…',net24:'Network, 24 connections…',disk:'Drive…',done:'Done',
+l:['Network, 1 connection','Network, 1 connection, big buffer','Network, 8 connections','Network, 24 connections','Writing to the internal drive','TCP buffer','TCP buffer, the most the system gives','Written to the drive','Time spent writing','Time spent reading','Processor (100% = one core)'],t2:'During a download',hint2:'Average of the last 10 seconds of the running download. Close to 100% means that this is the limit.',mb:'MB/s',kb:'KB'},
+ru:{t:'Проверка скорости',back:'← Загрузки',hint:'Сначала остановите закачки. Проверка длится около 30 секунд: скачивается часть образа Ubuntu и записывается 512 МБ на внутренний накопитель (потом удаляется).',go:'Начать',net1:'Сеть, 1 соединение…',net1b:'Сеть, большой буфер…',net8:'Сеть, 8 соединений…',net24:'Сеть, 24 соединения…',disk:'Накопитель…',done:'Готово',
+l:['Сеть, 1 соединение','Сеть, 1 соединение, большой буфер','Сеть, 8 соединений','Сеть, 24 соединения','Запись на внутренний накопитель','Буфер TCP','Буфер TCP, сколько даёт система','Записывается на диск','Время, занятое записью','Время, занятое чтением','Процессор (100% = одно ядро)'],t2:'Во время закачки',hint2:'Среднее за последние 10 секунд идущей закачки. Значение около 100% означает, что ограничивает именно это.',mb:'МБ/с',kb:'КБ'},
+uk:{t:'Перевірка швидкості',back:'← Завантаження',hint:'Спочатку зупиніть завантаження. Перевірка триває близько 30 секунд: завантажується частина образу Ubuntu і записується 512 МБ на внутрішній накопичувач (потім видаляється).',go:'Почати',net1:'Мережа, 1 зʼєднання…',net1b:'Мережа, великий буфер…',net8:'Мережа, 8 зʼєднань…',net24:'Мережа, 24 зʼєднання…',disk:'Накопичувач…',done:'Готово',
+l:['Мережа, 1 зʼєднання','Мережа, 1 зʼєднання, великий буфер','Мережа, 8 зʼєднань','Мережа, 24 зʼєднання','Запис на внутрішній накопичувач','Буфер TCP','Буфер TCP, скільки дає система','Записується на диск','Час, зайнятий записом','Час, зайнятий читанням','Процесор (100% = одне ядро)'],t2:'Під час завантаження',hint2:'Середнє за останні 10 секунд завантаження. Значення близько 100% означає, що обмежує саме це.',mb:'МБ/с',kb:'КБ'}};
 var L=T[document.documentElement.lang]||T.en,$=function(i){return document.getElementById(i)},timer;
 ['t','hint','go','t2','hint2','back'].forEach(function(k){$(k).textContent=L[k]});L.l.forEach(function(x,i){$('l'+(i+1)).textContent=x});
 $('back').href='http://'+location.hostname+':'+(new URLSearchParams(location.search).get('web')||'9091')+'/';
 function set(i,v){$('v'+i).textContent=v}
 function poll(){clearTimeout(timer);fetch('/api/speed').then(function(r){return r.json()}).then(function(j){
   $('go').disabled=j.running;$('st').textContent=j.stage?L[j.stage]:'';$('err').textContent=j.error||'';
-  if(j.stage==='done'){set(1,j.net1+' '+L.mb);set(2,j.net8+' '+L.mb);set(3,j.disk+' '+L.mb);set(4,Math.round(j.rcvbuf/1024)+' '+L.kb)}else for(var i=1;i<5;i++)set(i,'—');
-  var p=j.load,ok=p&&j.now-p.time<30;set(5,ok?p.write_mbs+' '+L.mb:'—');set(6,ok?p.write_pct+'%':'—');set(7,ok?p.read_pct+'%':'—');set(8,ok?p.cpu_pct+'%':'—');
+  if(j.stage==='done'){[j.net1,j.net1b,j.net8,j.net24,j.disk].forEach(function(x,i){set(i+1,x+' '+L.mb)});set(6,Math.round(j.rcvbuf/1024)+' '+L.kb);set(7,Math.round(j.rcvbig/1024)+' '+L.kb)}else for(var i=1;i<8;i++)set(i,'—');
+  var p=j.load,ok=p&&j.now-p.time<30;set(8,ok?p.write_mbs+' '+L.mb:'—');set(9,ok?p.write_pct+'%':'—');set(10,ok?p.read_pct+'%':'—');set(11,ok?p.cpu_pct+'%':'—');
 }).catch(function(){}).then(function(){timer=setTimeout(poll,2000)})}
 $('go').onclick=function(){$('go').disabled=true;fetch('/api/speed',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(poll,poll)};
 poll();

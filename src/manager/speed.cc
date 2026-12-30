@@ -23,15 +23,20 @@ namespace
 // Plain http: the encryption must not be part of the measurement.
 constexpr char const* TestUrl = "http://releases.ubuntu.com/26.04/ubuntu-26.04.1-desktop-amd64.iso";
 constexpr char const* DiskFile = "/data/Transmission/speedtest.tmp";
-constexpr int NetSeconds = 8;
+constexpr int NetSeconds = 6;
+constexpr int PeerBuffer = 256 * 1024; // what the daemon asks for its connections (patches/transmission/0015)
+constexpr int BigBuffer = 1024 * 1024;
 
 std::mutex g_mu;
 bool g_running = false;
-std::string g_stage; // net1 | net8 | disk | done, "" before the first test
+std::string g_stage; // net1 | net1b | net8 | net24 | disk | done, "" before the first test
 double g_net1 = 0;
+double g_net1b = 0; // one connection with a big receive buffer
 double g_net8 = 0;
+double g_net24 = 0; // 24 connections with the buffer of the daemon
 double g_disk = 0;
 int g_rcvbuf = 0;
+int g_rcvbig = 0; // what the system gave for BigBuffer
 std::string g_error;
 
 using Clock = std::chrono::steady_clock;
@@ -53,8 +58,25 @@ size_t count_bytes(char*, size_t size, size_t n, void* user)
     return size * n;
 }
 
+// Asks for a receive buffer, half as much while the system refuses. Returns what the socket has in the end.
+int set_receive_buffer(int fd, int wanted)
+{
+    for (int size = wanted; size > 64 * 1024 && setsockopt(fd, SOL_SOCKET, SO_RCVBUF, &size, sizeof(size)) != 0; size /= 2)
+    {
+    }
+    int got = 0;
+    socklen_t len = sizeof(got);
+    return getsockopt(fd, SOL_SOCKET, SO_RCVBUF, &got, &len) == 0 ? got : 0;
+}
+
+int buffer_callback(void* user, curl_socket_t fd, curlsocktype)
+{
+    set_receive_buffer(static_cast<int>(fd), *static_cast<int*>(user)); // before connect()
+    return CURL_SOCKOPT_OK;
+}
+
 // MB/s over `connections` parallel downloads, each from its own place of the file.
-double measure_net(int connections, std::string& error)
+double measure_net(int connections, int buffer, std::string& error) // buffer: 0 = as the system gives
 {
     Load load;
     auto const start = Clock::now();
@@ -64,7 +86,7 @@ double measure_net(int connections, std::string& error)
     for (int i = 0; i < connections; ++i)
     {
         threads.emplace_back(
-            [i, &load, &mu, &error]
+            [i, buffer, &load, &mu, &error]
             {
                 CURL* const curl = curl_easy_init();
                 if (curl == nullptr)
@@ -72,7 +94,8 @@ double measure_net(int connections, std::string& error)
                     return;
                 }
                 char const* const env = std::getenv("PS5TM_SPEED_URL"); // test hook
-                std::string const range = std::to_string(i * 600000000LL) + "-";
+                std::string const range = std::to_string(i % 10 * 600000000LL + i / 10 * 90000000LL) + "-";
+                int wanted = buffer;
                 curl_easy_setopt(curl, CURLOPT_URL, env ? env : TestUrl);
                 curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
                 curl_easy_setopt(curl, CURLOPT_FAILONERROR, 1L);
@@ -83,6 +106,11 @@ double measure_net(int connections, std::string& error)
                 curl_easy_setopt(curl, CURLOPT_RANGE, range.c_str());
                 curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, count_bytes);
                 curl_easy_setopt(curl, CURLOPT_WRITEDATA, &load);
+                if (wanted > 0)
+                {
+                    curl_easy_setopt(curl, CURLOPT_SOCKOPTFUNCTION, buffer_callback);
+                    curl_easy_setopt(curl, CURLOPT_SOCKOPTDATA, &wanted);
+                }
                 if (access("/data/Transmission/transmission/cacert.pem", R_OK) == 0)
                 {
                     curl_easy_setopt(curl, CURLOPT_CAINFO, "/data/Transmission/transmission/cacert.pem");
@@ -155,33 +183,42 @@ bool speed_start()
         }
         g_running = true;
         g_stage = "net1";
-        g_net1 = g_net8 = g_disk = 0;
+        g_net1 = g_net1b = g_net8 = g_net24 = g_disk = 0;
         g_error.clear();
     }
     std::thread(
         []
         {
             int rcv = 0;
+            int big = 0;
             socklen_t len = sizeof(rcv);
             int const s = socket(AF_INET, SOCK_STREAM, 0);
             if (s >= 0)
             {
                 getsockopt(s, SOL_SOCKET, SO_RCVBUF, &rcv, &len);
+                big = set_receive_buffer(s, BigBuffer);
                 close(s);
             }
             std::string error;
-            double const one = measure_net(1, error);
+            double const one = measure_net(1, 0, error);
+            stage("net1b");
+            double const one_big = measure_net(1, BigBuffer, error);
             stage("net8");
-            double const eight = measure_net(8, error);
+            double const eight = measure_net(8, 0, error);
+            stage("net24");
+            double const many = measure_net(24, PeerBuffer, error);
             stage("disk");
             std::string disk_error;
             double const disk = measure_disk(disk_error);
-            shim_log("speed test: 1 connection %.1f MB/s, 8 connections %.1f MB/s, disk %.1f MB/s, TCP buffer %d, error '%s'", one, eight, disk, rcv, error.c_str());
+            shim_log("speed test: 1 connection %.1f MB/s, with a big buffer %.1f, 8 connections %.1f, 24 connections %.1f, disk %.1f MB/s, TCP buffer %d, big %d, error '%s'", one, one_big, eight, many, disk, rcv, big, error.c_str());
             std::lock_guard<std::mutex> lock{ g_mu };
             g_net1 = one;
+            g_net1b = one_big;
             g_net8 = eight;
+            g_net24 = many;
             g_disk = disk;
             g_rcvbuf = rcv;
+            g_rcvbig = big;
             g_error = !error.empty() ? error : disk_error;
             g_stage = "done";
             g_running = false;
@@ -198,8 +235,8 @@ std::string speed_json()
         perf = "null";
     }
     std::lock_guard<std::mutex> lock{ g_mu };
-    return std::string{ "{\"running\":" } + jbool(g_running) + ",\"stage\":" + jstr(g_stage) + ",\"net1\":" + num(g_net1) + ",\"net8\":" + num(g_net8) + ",\"disk\":" + num(g_disk) +
-           ",\"rcvbuf\":" + std::to_string(g_rcvbuf) + ",\"error\":" + jstr(g_error) + ",\"now\":" + std::to_string(static_cast<long long>(std::time(nullptr))) + ",\"load\":" + perf + "}";
+    return std::string{ "{\"running\":" } + jbool(g_running) + ",\"stage\":" + jstr(g_stage) + ",\"net1\":" + num(g_net1) + ",\"net1b\":" + num(g_net1b) + ",\"net8\":" + num(g_net8) + ",\"net24\":" + num(g_net24) + ",\"disk\":" + num(g_disk) +
+           ",\"rcvbuf\":" + std::to_string(g_rcvbuf) + ",\"rcvbig\":" + std::to_string(g_rcvbig) + ",\"error\":" + jstr(g_error) + ",\"now\":" + std::to_string(static_cast<long long>(std::time(nullptr))) + ",\"load\":" + perf + "}";
 }
 
 std::string speed_page()

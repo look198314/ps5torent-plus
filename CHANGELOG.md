@@ -8,6 +8,8 @@ Every bullet is ONE line (no wrapped lines). `VERSION` is raised only after the 
 ## [0.5.7]
 
 - Automatic updates: when the program starts and there is a newer release, it is installed by itself (can be switched off in Settings → Updates).
+- Faster single connections: a larger TCP receive buffer for peers.
+- The speed test also measures a big buffer and 24 connections.
 
 ## [0.5.6] - 2026-12-30
 
