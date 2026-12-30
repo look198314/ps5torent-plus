@@ -12,6 +12,7 @@ namespace ps5tm_core
 // so that a setting change takes effect immediately, without restarting the daemon. The theme files are in web/ after the daemon's first run.
 constexpr char const* WebThemeFile = "/data/Transmission/transmission/web_theme";
 
+constexpr char const* WebNewYearFile = "/data/Transmission/transmission/web_newyear"; // on, off: the daemon puts it into ps5-config.js on every start
 constexpr char const* WebIconsFile = "/data/Transmission/transmission/web_icons";
 constexpr char const* WebLangFile = "/data/Transmission/transmission/web_lang.js"; // web translation dictionary: the daemon copies it to web/ps5-lang.js on every start
 
@@ -76,12 +77,13 @@ void web_theme_apply()
     write_text_file(WebDiskbarFile, std::string{ diskbar_name } + "\n");
     char const* const openfolder_name = ps5tm_web_openfolder_name(g_cfg.web_openfolder.load());
     write_text_file(WebOpenFolderFile, std::string{ openfolder_name } + "\n");
+    write_text_file(WebNewYearFile, g_cfg.newyear ? "on\n" : "off\n");
     {
         struct stat web_st;
         if (stat(WebDir, &web_st) == 0)
         {
             std::string const target = std::string{ WebDir } + "/ps5-config.js";
-            if (!write_text_file(target.c_str(), std::string{ "window.PS5_CONFIG={diskbar:" } + (diskbar_mode != 0 ? "true" : "false") + ",diskbarMode:\"" + diskbar_name + "\",openFolder:\"" + openfolder_name + "\"};\n"))
+            if (!write_text_file(target.c_str(), std::string{ "window.PS5_CONFIG={diskbar:" } + (diskbar_mode != 0 ? "true" : "false") + ",diskbarMode:\"" + diskbar_name + "\",openFolder:\"" + openfolder_name + "\",newyear:" + (g_cfg.newyear ? "true" : "false") + "};\n"))
             {
                 shim_log("web config: cannot write %s (errno %d)", target.c_str(), errno);
             }

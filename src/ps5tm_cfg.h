@@ -51,6 +51,7 @@ struct Ps5tmConfig
     std::atomic<bool> folders_migrated{ false }; // download path from the Transmission settings has already been migrated to the "download folders" list
     std::atomic<bool> update_check{ true }; // ask GitHub for a new release by itself (at most once a day); the "Check now" button works either way
     std::atomic<bool> update_auto{ true }; // install a new release by itself when the program starts (needs update_check)
+    std::atomic<bool> newyear{ true }; // New Year decoration of the pages, 15 December to 14 January (page/newyear.js)
     std::atomic<bool> keep_awake{ false }; // while downloads are running, keep the console from sleeping on its own timer (via the helper)
     std::atomic<int> sleep_method{ 0 }; // how to enter rest mode: 0 system request via the helper (sceSystemServiceRequestPowerOff), 1 direct (system state flag)
     std::atomic<int> autosleep_action{ 0 }; // action when all downloads finish: 0 enter rest mode, 1 power off the console

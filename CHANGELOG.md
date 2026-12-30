@@ -5,6 +5,10 @@ the heading of every version is `## [<version>]` (no date: the date of a release
 becomes the notes of the GitHub release (see `docs/releasing.md`). A release only needs `VERSION` to be raised and the section to be written.
 Every bullet is ONE line (no wrapped lines). `VERSION` is raised only after the current version has been tagged: until then new changes go into the section of that version.
 
+## [0.5.8]
+
+- New Year decoration of all pages from 15 December to 14 January: snow, lights, a tree and a countdown (can be switched off in Settings).
+
 ## [0.5.7]
 
 - Automatic updates: when the program starts and there is a newer release, it is installed by itself (can be switched off in Settings → Updates).

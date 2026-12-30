@@ -164,9 +164,17 @@ void apply_web_config(void)
         }
         fclose(f);
     }
+    int newyear = 1; /* the file transmission/web_newyear: on, off; no file: on */
+    f = fopen(DAEMON_DIR "/web_newyear", "r");
+    if (f) {
+        char line[16] = {0};
+        if (fgets(line, sizeof(line), f) && strncmp(line, "off", 3) == 0)
+            newyear = 0;
+        fclose(f);
+    }
     char text[160];
-    snprintf(text, sizeof(text), "window.PS5_CONFIG={diskbar:%s,diskbarMode:\"%s\",openFolder:\"%s\"};\n", mode == 0 ? "false" : "true",
-             mode == 0 ? "off" : mode == 2 ? "active" : "all", open == 1 ? "bfpilot" : open == 2 ? "webfm" : "off");
+    snprintf(text, sizeof(text), "window.PS5_CONFIG={diskbar:%s,diskbarMode:\"%s\",openFolder:\"%s\",newyear:%s};\n", mode == 0 ? "false" : "true",
+             mode == 0 ? "off" : mode == 2 ? "active" : "all", open == 1 ? "bfpilot" : open == 2 ? "webfm" : "off", newyear ? "true" : "false");
     char path[256];
     snprintf(path, sizeof(path), "%s/ps5-config.js", WEB_DIR);
     if (!file_has_content(path, text, strlen(text)) && write_file_atomic(path, text, strlen(text)) != 0)

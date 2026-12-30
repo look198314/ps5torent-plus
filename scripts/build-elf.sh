@@ -329,15 +329,15 @@ perl -e '
     my $dir = shift; local $/;
     sub slurp { open(my $f, "<:raw", "$dir/$_[0]") or die "open $_[0]: $!"; my $d = <$f>; close $f; return $d }
     my $html = slurp("index.html");
-    for my $m (["\@\@STYLE\@\@\n", ["style.css", "ps5-picker.css"]], ["\@\@SCRIPT\@\@\n", ["ps5-picker.js", "settings.js"]]) {
+    for my $m (["\@\@STYLE\@\@\n", ["style.css", "ps5-picker.css"]], ["\@\@SCRIPT\@\@\n", ["ps5-picker.js", "newyear.js", "settings.js"]]) {
         my $i = index($html, $m->[0]); die "no $m->[0] in index.html\n" if $i < 0;
         substr($html, $i, length($m->[0])) = join("", map { slurp($_) } @{ $m->[1] });
     }
     print "static char const kPageHtml[] = R\"HTML(" . $html . ")HTML\";\n";
 ' "$SRCDIR/manager/page" >"$GEN/ps5tm_page.h"
 
-perl -e 'local $/; open(my $f, "<:raw", $ARGV[0]) or die; print "static char const kFilesHtml[] = R\"HTML(", <$f>, ")HTML\";\n"' "$SRCDIR/manager/page/files.html" >"$GEN/ps5tm_files_page.h"
-perl -e 'local $/; open(my $f, "<:raw", $ARGV[0]) or die; print "static char const kSpeedHtml[] = R\"HTML(", <$f>, ")HTML\";\n"' "$SRCDIR/manager/page/speed.html" >"$GEN/ps5tm_speed_page.h"
+perl -e 'local $/; sub slurp { open(my $f, "<:raw", $_[0]) or die; return <$f> } my $h = slurp($ARGV[0]); my $n = slurp($ARGV[1]); $h =~ s/\@\@NEWYEAR\@\@\n/$n/ or die "no NEWYEAR line"; print "static char const kFilesHtml[] = R\"HTML(", $h, ")HTML\";\n"' "$SRCDIR/manager/page/files.html" "$SRCDIR/manager/page/newyear.js" >"$GEN/ps5tm_files_page.h"
+perl -e 'local $/; sub slurp { open(my $f, "<:raw", $_[0]) or die; return <$f> } my $h = slurp($ARGV[0]); my $n = slurp($ARGV[1]); $h =~ s/\@\@NEWYEAR\@\@\n/$n/ or die "no NEWYEAR line"; print "static char const kSpeedHtml[] = R\"HTML(", $h, ")HTML\";\n"' "$SRCDIR/manager/page/speed.html" "$SRCDIR/manager/page/newyear.js" >"$GEN/ps5tm_speed_page.h"
 
 # Settings page languages: the built-in Russian and English tables (locales/*.strings of the project) become one header.
 # Other languages are put by the user into /data/Transmission/locales, the built-in ones cannot be broken.

@@ -198,6 +198,8 @@ static std::string config_text(Ps5tmConfig const& c)
     t += "# Theme of the Transmission page (port 9091): dark = dark (default), light = light.\n";
     t += "# Applies after the Transmission page is refreshed.\n";
     t += std::string{ "web_theme=" } + ps5tm_web_theme_name(c.web_theme.load()) + "\n";
+    t += "# New Year decoration of the pages (snow, lights, a tree), shown from 15 December to 14 January.\n";
+    t += std::string{ "newyear=" } + yn(c.newyear) + "\n";
     t += "\n";
     t += "# ---------------- Updates ----------------\n";
     t += "\n";
@@ -305,6 +307,7 @@ static std::string set_by_name(std::string const& key, std::string const& value)
         { "keep_awake", &g_cfg.keep_awake },
         { "update_check", &g_cfg.update_check },
         { "update_auto", &g_cfg.update_auto },
+        { "newyear", &g_cfg.newyear },
     };
     for (auto const& entry : bools)
     {

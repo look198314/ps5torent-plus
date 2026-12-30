@@ -87,6 +87,8 @@ spit("$dst/ps5-files.js", slurp("$wcdir/js/ps5-files.js"));
 # --- side menu ---
 spit("$dst/ps5-menu.js", slurp("$wcdir/js/ps5-menu.js"));
 spit("$dst/ps5-menu.css", slurp("$wcdir/css/ps5-menu.css"));
+# --- New Year decoration (the same file as on the settings page) ---
+spit("$dst/ps5-newyear.js", slurp("$page/newyear.js"));
 
 # --- index.html: include the polyfills before the application ---
 # --- interface translation: the ps5-lang.js dictionary (the manager writes it for the selected language) and the ps5-i18n.js translator ---
@@ -438,7 +440,7 @@ $html =~ s{(<script type="text/javascript" src="\./transmission-app\.js"></scrip
 $html =~ s{(<script src="ps5-panel\.js"></script>)}{<script src="ps5-picker.js"></script>\n    <script src="ps5-files.js"></script>\n    $1} or die "index.html does not include the panel script\n";
 $html =~ s{(<link href="\./transmission-app\.css" rel="stylesheet" />)}{$1\n    <link href="./ps5-theme.css" rel="stylesheet" />\n    <link href="./ps5-icons.css" rel="stylesheet" />} or die "index.html does not include the css\n";
 $html =~ s{(<link href="\./ps5-icons\.css" rel="stylesheet" />)}{$1\n    <link href="./ps5-picker.css" rel="stylesheet" />} or die "index.html does not include the icons css\n";
-$html =~ s{(<script src="ps5-panel\.js"></script>)}{$1\n    <script src="ps5-menu.js"></script>} or die "index.html does not include the panel script\n";
+$html =~ s{(<script src="ps5-panel\.js"></script>)}{$1\n    <script src="ps5-menu.js"></script>\n    <script src="ps5-newyear.js"></script>} or die "index.html does not include the panel script\n";
 $html =~ s{(<link href="\./ps5-picker\.css" rel="stylesheet" />)}{$1\n    <link href="./ps5-menu.css" rel="stylesheet" />} or die "index.html does not include the picker css\n";
 # a hidden toolbar button for the side menu: the application binds button[data-action] itself (click, enabled state)
 $html =~ s{(<div class="toolbar-separator"></div>)}{<button hidden data-action="trash-selected-torrents" id="ps5-trash" tabindex="-1"></button>\n        $1} or die "index.html has no toolbar separator\n";

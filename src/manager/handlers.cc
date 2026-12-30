@@ -153,7 +153,7 @@ void handle_config(int fd, Request const& req)
     if ((values.count("web_icons") != 0 && old["web_icons"] != ps5tm_web_icons_name(g_cfg.web_icons.load())) ||
         (values.count("web_theme") != 0 && old["web_theme"] != ps5tm_web_theme_name(g_cfg.web_theme.load())) ||
         (values.count("web_diskbar") != 0 && old["web_diskbar"] != ps5tm_web_diskbar_name(g_cfg.web_diskbar.load())) ||
-        (values.count("web_openfolder") != 0 && old["web_openfolder"] != ps5tm_web_openfolder_name(g_cfg.web_openfolder.load())) || values.count("language") != 0)
+        (values.count("web_openfolder") != 0 && old["web_openfolder"] != ps5tm_web_openfolder_name(g_cfg.web_openfolder.load())) || values.count("language") != 0 || values.count("newyear") != 0)
     {
         ps5tm_web_theme_apply(); // the theme and disk panel on the Transmission page change right away, after this page is refreshed
     }

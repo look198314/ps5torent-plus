@@ -37,4 +37,7 @@ function poll(){clearTimeout(timer);fetch('/api/speed').then(function(r){return 
 $('go').onclick=function(){$('go').disabled=true;fetch('/api/speed',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(poll,poll)};
 poll();
 })();
-</script></body></html>
+</script><script>window.PS5_NY_ON=@@NEWYEAR_ON@@;
+@@NEWYEAR@@
+</script>
+</body></html>

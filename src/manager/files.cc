@@ -204,6 +204,15 @@ bool files_job_running()
     return g_job.running;
 }
 
+void newyear_fill(std::string& page)
+{
+    auto const at = page.find("@@NEWYEAR_ON@@");
+    if (at != std::string::npos)
+    {
+        page.replace(at, 14, g_cfg.newyear ? "true" : "false");
+    }
+}
+
 std::string files_page()
 {
     std::string page = kFilesHtml;
@@ -213,6 +222,7 @@ std::string files_page()
     {
         page.replace(at, 8, id);
     }
+    newyear_fill(page);
     return page;
 }
 

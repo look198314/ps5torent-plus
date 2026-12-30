@@ -247,6 +247,7 @@ std::string speed_page()
     {
         page.replace(at, 8, lang_resolve().id);
     }
+    newyear_fill(page);
     return page;
 }
 

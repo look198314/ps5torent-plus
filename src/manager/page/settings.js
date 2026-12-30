@@ -21,6 +21,7 @@ var SCHEMA=[
  {k:'web_diskbar',t:'sel',l:'Show disk status',d:'A panel above the download list.',m:['“Show used”: disks that hold torrents and downloads. “Show active”: only disks that have running (not stopped) torrents.'],o:[['off','Do not show'],['all','Show used'],['active','Show active']]},
  {k:'web_icons',t:'sel',l:'Icons',d:'Toolbar buttons, menus and torrent icons.',o:[['color','Color'],['mono','Monochrome']]},
  {k:'web_theme',t:'sel',l:'Theme',o:[['dark','Dark'],['light','Light']]},
+ {k:'newyear',t:'bool',l:'New Year decoration',d:'Snow, lights and a tree on the pages of the program, from 15 December to 14 January.'},
  {h:'Updates'},
  {k:'update_check',t:'bool',l:'Check for updates automatically',d:'Looks for a new version on GitHub when the program starts and once a day. Off: only the “Check now” button looks.'},
  {k:'update_auto',t:'bool',l:'Install updates automatically',d:'When the program starts and there is a newer version, it is downloaded and started by itself. Torrents are paused for the restart and go on after it.'},
@@ -255,7 +256,7 @@ function updRestartNow(){if(updRestarting)return;updRestarting=true;if(state)top
   })()})}
 $('updRestart').onclick=updRestartNow;
 setTimeout(updPoll,2500);
-function render(s){state=s;$('fdCard').classList.toggle('fd-mono',s.config.web_icons==='mono');$('fdCard').classList.toggle('fd-open-on',s.config.web_openfolder==='bfpilot'||s.config.web_openfolder==='webfm');if(!formBuilt)buildForm(s.config);dmRender(s.daemon);notifState(s.notif_latest); var tr='http://'+location.hostname+':'+s.rpc_port+'/';
+function render(s){state=s;PS5NY.set(s.config.newyear!==false);$('fdCard').classList.toggle('fd-mono',s.config.web_icons==='mono');$('fdCard').classList.toggle('fd-open-on',s.config.web_openfolder==='bfpilot'||s.config.web_openfolder==='webfm');if(!formBuilt)buildForm(s.config);dmRender(s.daemon);notifState(s.notif_latest); var tr='http://'+location.hostname+':'+s.rpc_port+'/';
  topRender(s);
  $('trLink').href=tr;if(/PlayStation/i.test(navigator.userAgent||''))$('trLink').removeAttribute('target');else $('trLink').target='ps5tm-transmission-web'; /* a named tab: the next click goes to the same tab instead of opening a new one (no noopener: it would always open a new one) */
  var st=s.stats,t='',run=s.daemon.state==='running';

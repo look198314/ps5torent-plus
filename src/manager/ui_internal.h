@@ -129,6 +129,7 @@ inline constexpr KeyInfo Keys[] = {
     { "keep_awake", true },
     { "update_check", true },
     { "update_auto", true },
+    { "newyear", true },
     { "language", true },
     { "web_icons", true },
     { "sleep_warnings_hidden", true },
@@ -172,6 +173,7 @@ struct Request
 };
 
 bool read_request(int fd, Request& req);
+void newyear_fill(std::string& page); // puts the "New Year decoration" setting into a page (@@NEWYEAR_ON@@)
 extern std::string tl_cors; // CORS header lines of the response being sent (ps5-menu)
 void send_response(int fd, int code, char const* status, char const* content_type, std::string const& body, char const* extra_headers = ""); // extra_headers: complete lines ending in \r\n
 void send_json(int fd, int code, char const* status, std::string const& json);

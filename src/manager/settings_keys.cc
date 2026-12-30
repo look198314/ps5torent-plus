@@ -46,6 +46,7 @@ std::string current_value(std::string const& key)
     if (key == "keep_awake") return jbool(g_cfg.keep_awake);
     if (key == "update_check") return jbool(g_cfg.update_check);
     if (key == "update_auto") return jbool(g_cfg.update_auto);
+    if (key == "newyear") return jbool(g_cfg.newyear);
     if (key == "language")
     {
         std::string shown = ps5tm_language().empty() ? lang_default() : ps5tm_language();
