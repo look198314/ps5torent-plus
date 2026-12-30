@@ -20,6 +20,13 @@ void diag_dump(char const* why)
     last = now;
     shim_log("diag (%s): RPC probe: %s", why, ps5tm_rpc_probe_text().c_str());
     shim_log("diag (%s): daemon process:\n%s", why, ps5tm_thread_snapshot_text().c_str());
+    char load[320] = {};
+    if (FILE* f = std::fopen("/data/Transmission/transmission/perf.json", "r"); f != nullptr) // what the daemon was busy with in the last 10 s
+    {
+        std::fread(load, 1, sizeof(load) - 1, f);
+        std::fclose(f);
+    }
+    shim_log("diag (%s): load of the daemon (now %ld): %s", why, static_cast<long>(now), load[0] != 0 ? load : "none");
 }
 
 } // namespace ps5tm_core

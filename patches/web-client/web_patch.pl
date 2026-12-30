@@ -117,6 +117,10 @@ my $n_row2 = ($appjs =~ s/render\(e,t,r\)\{r\.classList\.toggle\("paused",t\.isS
 # check in tests/web/ui_console_test.js.
 my $n_acc = ($appjs =~ s/He=!\(De&&Ee\)/He=!(De&&Ee)&&!(navigator.maxTouchPoints>0)/);
 $n_acc == 1 or die "web_patch: no 'accept' condition in transmission-app.js ($n_acc)\n";
+# --- "Allow encryption" of the preferences: the client sends and expects "tolerated", the daemon 4.1.4 knows only "allowed" in JSON-RPC 2.0. So the choice was
+# refused (it jumped back to the old one) and an allowed encryption was shown as an empty list. REMOVE when the client of a newer archive says "allowed" itself.
+my $n_enc = ($appjs =~ s/new Option\("Allow encryption","tolerated"\)/new Option("Allow encryption","allowed")/);
+$n_enc == 1 or die "web_patch: no 'Allow encryption' option in transmission-app.js ($n_enc)\n";
 # ---- translation inside the client code (THIS BLOCK WAS ONCE PRODUCED by the web_i18n_data generator (removed, the dictionary now lives in locales/*.strings; check: tools/web-i18n-check.js) and by a /tmp rule script; for the list of texts and templates see locales/*.strings) ----
 # 1) exact replacements in the client code: texts with insertions become ps5t("template {1}", [values]) calls; every replacement must match EXACTLY once
 {

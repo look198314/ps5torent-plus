@@ -32,7 +32,7 @@ bool is_digit(char c)
 }
 
 // Replaces every whole occurrence of an IPv4 address (192.168.1.5 must not match inside 192.168.1.50 or 10.192.168.1.5)
-void mask_address(std::string& text, std::string const& ip)
+void mask_address(std::string& text, std::string const& ip, char const* mask = IpMask)
 {
     if (ip.size() < 7 || ip == "127.0.0.1" || ip == "0.0.0.0")
     {
@@ -52,11 +52,37 @@ void mask_address(std::string& text, std::string const& ip)
         bool const before_ok = at == 0 || !(is_digit(text[at - 1]) || (text[at - 1] == '.' && at >= 2 && is_digit(text[at - 2])));
         bool const after_ok = end >= text.size() || !(is_digit(text[end]) || (text[end] == '.' && end + 1 < text.size() && is_digit(text[end + 1])));
         out.append(text, pos, at - pos);
-        out += before_ok && after_ok ? std::string{ IpMask } : ip;
+        out += before_ok && after_ok ? std::string{ mask } : ip;
         pos = end;
     }
     out.append(text, pos, std::string::npos);
     text.swap(out);
+}
+
+// The address of the user in the internet: the Transmission log has it ("Cached IPv4 global address ...", also IPv6), and people post the report in public
+void mask_global_addresses(std::string& text)
+{
+    static constexpr char const* Marks[] = { "Cached IPv4 global address ", "Cached IPv6 global address " };
+    for (char const* mark : Marks)
+    {
+        for (std::size_t at = 0; (at = text.find(mark, at)) != std::string::npos;)
+        {
+            at += std::strlen(mark);
+            std::string const ip = text.substr(at, text.find_first_of(" \n", at) - at);
+            if (ip.empty() || ip[0] == '<')
+            {
+                continue;
+            }
+            if (mark == Marks[0])
+            {
+                mask_address(text, ip, "<internet-ip>");
+            }
+            for (std::size_t p = 0; mark == Marks[1] && ip.size() > 4 && (p = text.find(ip, p)) != std::string::npos;)
+            {
+                text.replace(p, ip.size(), "<internet-ip>");
+            }
+        }
+    }
 }
 
 std::string section(char const* title, std::string body)
@@ -175,6 +201,7 @@ std::string report_text()
     text += section("daemon output (console.log, latest)", read_file_tail("/data/Transmission/logs/console.log", 6000));
     text += section("daemon wrapper log (daemon.log, latest)", read_file_tail("/data/Transmission/logs/daemon.log", 8000));
 
+    mask_global_addresses(text);
     mask_address(text, ps5tm_ip());
     char current[64] = "";
     if (ps5tm_current_ip(current, sizeof(current)) == 0)

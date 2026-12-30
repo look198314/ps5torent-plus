@@ -39,6 +39,23 @@ static long long iow_clock_us(clockid_t id)
     return (long long)ts.tv_sec * 1000000LL + ts.tv_nsec / 1000LL;
 }
 
+/* CPU time of the daemon. The console answers clock_gettime(CLOCK_PROCESS_CPUTIME_ID) with a clock that simply goes on (always "100%", seen on
+ * 14.00), so there the system is asked for the run time of the process. */
+static long long iow_cpu_us(void)
+{
+#ifdef __PROSPERO__
+    static char buf[8192];
+    size_t len = sizeof(buf);
+    int mib[4] = {CTL_KERN, KERN_PROC, KERN_PROC_PID, (int)getpid()};
+    struct kinfo_proc *ki = (struct kinfo_proc *)buf;
+    if (sysctl(mib, 4, buf, &len, NULL, 0) != 0 || len < offsetof(struct kinfo_proc, ki_runtime) + sizeof(ki->ki_runtime))
+        return 0;
+    return (long long)ki->ki_runtime;
+#else
+    return iow_clock_us(CLOCK_PROCESS_CPUTIME_ID);
+#endif
+}
+
 /* Every 10 s while something is downloaded: PERF_FILE. The disk calls stop the only network thread, so their share is lost for the network. */
 static void iow_perf_tick(void)
 {
@@ -47,7 +64,7 @@ static void iow_perf_tick(void)
     char line[300];
     if (t0 != 0 && t - t0 < 10000000LL)
         return;
-    cpu = iow_clock_us(CLOCK_PROCESS_CPUTIME_ID);
+    cpu = iow_cpu_us();
     wb = iow_wbytes; wu = iow_wus; rb = iow_rbytes; ru = iow_rus;
     if (t0 != 0 && wb - wb0 > 1000000LL) {
         double s = (double)(t - t0);

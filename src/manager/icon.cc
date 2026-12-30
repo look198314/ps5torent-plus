@@ -53,10 +53,11 @@ static int icon_link_port()
     return actual > 0 ? actual : g_cfg.settings_port.load();
 }
 
+// Category 66048 = a web based media app (what ShadowMountPlus registers); up to 0.5.9 it was 65536, a native media app
 static std::string param_json()
 {
     return std::string{ "{\n    \"titleId\": \"" } + TitleId +
-        "\",\n    \"applicationCategoryType\": 65536,\n    \"deeplinkUri\": \"http://127.0.0.1:" + std::to_string(icon_link_port()) +
+        "\",\n    \"applicationCategoryType\": 66048,\n    \"deeplinkUri\": \"http://127.0.0.1:" + std::to_string(icon_link_port()) +
         "/\",\n    \"localizedParameters\": {\n        \"defaultLanguage\": \"en-US\",\n        \"en-US\": {\n"
         "            \"titleName\": \"ps5torent+\"\n        }\n    }\n}";
 }
@@ -173,32 +174,9 @@ static std::string icon_run_helper(char const* command)
                        "payload.elf may remain in Active Processes, only a console reboot removes it" };
 }
 
-// "" = success (including "already installed and up to date"), otherwise the error text. changed = the helper actually ran.
-// The manager prepares the app files (param.json, icon0.png); the helper registers them in the system.
-static std::string icon_install_impl(bool& changed)
+// Write the app files and let the helper register them. "" = success.
+static std::string icon_register(std::string const& param)
 {
-    changed = false;
-    std::string const param = param_json();
-    if (icon_up_to_date(param))
-    {
-        return "";
-    }
-    changed = true;
-    bool existed = icon_installed();
-    if (existed && !file_matches(IconFile, icon0_png, icon0_png_len))
-    {
-        // The system shows its own copy of the image made at registration: a new image needs a new registration
-        std::string const gone = icon_run_helper("remove");
-        shim_log("icon: the image changed, the old app was removed first: %s", gone.empty() ? "ok" : gone.c_str());
-        if (!gone.empty())
-        {
-            return gone;
-        }
-        std::remove(IconRegisteredFile);
-        existed = false;
-    }
-    struct stat dir_st;
-    bool const dir_existed = stat(IconDir, &dir_st) == 0;
     if ((mkdir(IconDir, 0755) != 0 && errno != EEXIST) || (mkdir(IconSceSys, 0755) != 0 && errno != EEXIST))
     {
         return std::string{ "could not create the folder " } + IconDir + " (errno " + std::to_string(errno) + ")";
@@ -207,7 +185,54 @@ static std::string icon_install_impl(bool& changed)
     {
         return std::string{ "could not write the icon files (errno " } + std::to_string(errno) + ")";
     }
-    std::string const error = icon_run_helper("install");
+    return icon_run_helper("install");
+}
+
+// "" = success (including "already installed and up to date"), otherwise the error text. changed = the helper actually ran.
+// The manager prepares the app files (param.json, icon0.png); the helper registers them in the system.
+// force = the user pressed Install: the files and the marker may say "installed" while the system shows no icon, so it is registered anew.
+static std::string icon_install_impl(bool& changed, bool force)
+{
+    changed = false;
+    std::string const param = param_json();
+    if (!force && icon_up_to_date(param))
+    {
+        return "";
+    }
+    changed = true;
+    bool existed = icon_installed();
+    if (existed) // something differs (the image, the category, the port) or the user asked
+    {
+        // The system keeps its own copy of the data made at registration: a change needs a new registration
+        std::string const gone = icon_run_helper("remove");
+        shim_log("icon: the old app is removed first (%s): %s", force ? "asked by the user" : "its data changed", gone.empty() ? "ok" : gone.c_str());
+        if (!gone.empty() && gone.compare(0, 12, "app removal:") != 0)
+        {
+            return gone; // the helper hung or did not start: no second one
+        }
+        // "app removal: ..." = the system does not know such an app any more: that must not stop the installation
+        std::remove(IconRegisteredFile);
+        existed = false;
+        struct stat left;
+        for (int i = 0; gone.empty() && i < 10 && stat(IconDir, &left) == 0; ++i) // the system may delete the folder a little later, with our new files in it
+        {
+            usleep(500 * 1000);
+        }
+    }
+    struct stat dir_st;
+    bool const dir_existed = stat(IconDir, &dir_st) == 0;
+    std::string error = icon_register(param);
+    if (error.empty())
+    {
+        sleep(3);
+        if (!file_matches(IconParam, param.data(), param.size()) || !file_matches(IconFile, icon0_png, icon0_png_len))
+        {
+            shim_log("icon: the files disappeared after the registration, once more");
+            error = icon_register(param);
+        }
+    }
+    struct stat meta;
+    ps5tm_journal_add((std::string{ "Icon: answer of the system: " } + (error.empty() ? "ok" : error) + "; its record of the app: " + (stat(IconMeta, &meta) == 0 ? "present" : "absent")).c_str(), error.empty() ? 0 : 2);
     if (error.empty())
     {
         // registered: remember which param.json (it shows that the link is stale after a port change)
@@ -256,10 +281,21 @@ pthread_mutex_t g_icon_mutex = PTHREAD_MUTEX_INITIALIZER;
 // persist: remember the choice in config.cfg (an action from the page); at startup and on a port change the setting is not changed.
 bool icon_start(std::string const& action, std::string const& why, bool persist, bool automatic)
 {
+    bool force = !automatic;
     if (automatic)
     {
         struct stat st;
-        if (stat(IconAttemptFile, &st) == 0)
+        bool const unfinished = stat(IconAttemptFile, &st) == 0;
+        bool const lost = action == "install" && icon_installed() && stat(IconMeta, &st) != 0; // we think it is installed, the system has no record of it
+        bool repair = false;
+        if (unfinished || lost)
+        {
+            // Without this an icon that failed once never came back by itself. Once per version, so that a helper that hangs does not pile up.
+            repair = read_small(IconAutoFile) != ps5tm_version() && write_file_atomic(IconAutoFile, ps5tm_version(), std::strlen(ps5tm_version()));
+            shim_log("icon: %s: %s", unfinished ? "an earlier attempt did not finish" : "the system has no record of the app", repair ? "one automatic repair" : "already repaired once by this version");
+        }
+        force = repair;
+        if (unfinished && !repair)
         {
             // the previous attempt did not finish with an answer (the helper hung): do not retry on our own, so hung processes do not pile up
             char const* text = "the previous attempt did not finish (the helper hung): automatic installation is off, press Install on the page";
@@ -276,10 +312,10 @@ bool icon_start(std::string const& action, std::string const& why, bool persist,
         return false;
     }
     std::thread(
-        [action, why, persist]
+        [action, why, persist, force]
         {
             bool changed = false;
-            std::string const error = action == "install" ? icon_install_impl(changed) : icon_remove_impl(changed);
+            std::string const error = action == "install" ? icon_install_impl(changed, force) : icon_remove_impl(changed);
             pthread_mutex_lock(&g_icon_mutex);
             std::snprintf(g_icon_error, sizeof(g_icon_error), "%s", error.c_str());
             pthread_mutex_unlock(&g_icon_mutex);

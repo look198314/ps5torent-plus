@@ -245,7 +245,7 @@ void guard_enforce_settings(void)
     char buf[65536];
     FILE *f = fopen(SETTINGS_FILE, "rb");
     size_t n;
-    int temp_fixed, prealloc_fixed, dir_fixed = 0, speed_fixed = 0, utp_fixed = 0, conn_fixed = 0, profile_fixed = 0;
+    int temp_fixed, prealloc_fixed, dir_fixed = 0, speed_fixed = 0, utp_fixed = 0, conn_fixed = 0, profile_fixed = 0, enc_fixed = 0;
     char cur_dir[GUARD_PATH] = "";
 
     if (f == NULL)
@@ -272,6 +272,11 @@ void guard_enforce_settings(void)
         settings_speed_profile(buf, sizeof(buf));
         profile_fixed = 1;
     }
+    if (access(CONFIG_DIR "/encryption_allowed_0510_once", F_OK) != 0) {
+        /* only once: up to 0.5.9 the page could not go back to "Allow encryption", so whoever tried another value was stuck with it */
+        settings_force_value(buf, sizeof(buf), "encryption", "0", 1);
+        enc_fixed = 1;
+    }
     settings_get_string(buf, "download-dir", cur_dir, sizeof(cur_dir));
     {
         /* The path of the torrent is never substituted: it stays the one it had when adding. Only "Transmission's own default folder" changes
@@ -292,7 +297,7 @@ void guard_enforce_settings(void)
             dir_fixed = settings_force_value(buf, sizeof(buf), "download-dir", quoted, 1);
         }
     }
-    if (!temp_fixed && !prealloc_fixed && !dir_fixed && !speed_fixed && !utp_fixed && !conn_fixed && !profile_fixed)
+    if (!temp_fixed && !prealloc_fixed && !dir_fixed && !speed_fixed && !utp_fixed && !conn_fixed && !profile_fixed && !enc_fixed)
         return;
     if (write_file_atomic(SETTINGS_FILE, buf, strlen(buf)) == 0) {
         if (utp_fixed && write_file_atomic(CONFIG_DIR "/utp_off_once", "1\n", 2) == 0)
@@ -301,6 +306,8 @@ void guard_enforce_settings(void)
             shim_log("settings: port mapping, peer discovery and connection limits set (once)");
         if (profile_fixed && write_file_atomic(CONFIG_DIR "/speed_profile_056_once", "1\n", 2) == 0)
             shim_log("settings: speed profile set (once): no uTP, encryption allowed, cache 64 MB, 40/100 peers, one download at a time");
+        if (enc_fixed && write_file_atomic(CONFIG_DIR "/encryption_allowed_0510_once", "1\n", 2) == 0)
+            shim_log("settings: encryption set to allowed (once)");
         if (speed_fixed)
             shim_log("settings: the write cache and the peer limits were raised from the defaults of Transmission");
         if (temp_fixed)

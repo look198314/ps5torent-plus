@@ -5,6 +5,14 @@ the heading of every version is `## [<version>]` (no date: the date of a release
 becomes the notes of the GitHub release (see `docs/releasing.md`). A release only needs `VERSION` to be raised and the section to be written.
 Every bullet is ONE line (no wrapped lines). `VERSION` is raised only after the current version has been tagged: until then new changes go into the section of that version.
 
+## [0.5.10]
+
+- Fixed the encryption setting: "Allow encryption" was not saved and jumped back; it is set once by this update, you can change it later.
+- Faster downloads from many peers on a fast connection.
+- The Media tab icon comes back by itself if its installation failed or it was lost, and the Install button always installs it again.
+- The diagnostic report no longer contains your internet address.
+- The speed test page shows the real processor load.
+
 ## [0.5.9]
 
 - Fixed automatic updates that did not arrive on a slow connection; a failed download is now reported with its reason.

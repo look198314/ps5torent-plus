@@ -24,7 +24,7 @@ namespace
 constexpr char const* TestUrl = "http://releases.ubuntu.com/26.04/ubuntu-26.04.1-desktop-amd64.iso";
 constexpr char const* DiskFile = "/data/Transmission/speedtest.tmp";
 constexpr int NetSeconds = 6;
-constexpr int PeerBuffer = 256 * 1024; // what the daemon asks for its connections (patches/transmission/0015)
+constexpr int PeerBuffer = 512 * 1024; // what the daemon asks for its connections (patches/transmission/0015)
 constexpr int BigBuffer = 1024 * 1024;
 
 std::mutex g_mu;

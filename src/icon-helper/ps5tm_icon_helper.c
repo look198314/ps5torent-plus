@@ -180,7 +180,10 @@ static void *worker(void *arg)
         } else {
             j->step = "app registration";
             j->err = install_app(TITLE_ID, "/user/app/");
+            log_line("registration: 0x%08X", (unsigned)j->err);
             sceAppInstUtilTerminate();
+            if ((unsigned)j->err == 0x80990002u)
+                j->err = 0; /* the system already had this app and restored it (ShadowMountPlus treats it the same way) */
             if (j->err != 0)
                 snprintf(j->text, sizeof(j->text), "error: app registration: 0x%08X", (unsigned)j->err);
         }
