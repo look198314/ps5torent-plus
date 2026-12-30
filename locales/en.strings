@@ -500,6 +500,7 @@
 "me_page_nohttp" = "ps5torent+: the settings page does not answer HTTP requests. Details: shim.log"
 "me_page_port" = "ps5torent+: settings page cannot use port {1} (errno {2}). Retrying."
 "me_update_installing" = "ps5torent+\nInstalling the new version {1}. The program restarts, the downloads will go on."
+"me_update_failed" = "ps5torent+\nThe new version {1} could not be downloaded, it will be tried again in 5 minutes. Reason: {2}"
 "me_page_started" = "ps5torent+\nSettings page: http://{1} (port {2} is busy, the first free one is used)"
 
 // ---- Other messages.

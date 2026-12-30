@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Builds updater.cc for this machine (no root, any architecture) and checks the automatic update against a local "GitHub", PLDMGR and ELF loader.
 #   python3 tests/unit/auto_update_test.py        needs g++, libcurl and OpenSSL headers, and an earlier ./build.sh
-import hashlib, json, os, re, socket, subprocess, sys, tempfile, threading
+import hashlib, json, os, re, socket, subprocess, sys, tempfile, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 R = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 W = tempfile.mkdtemp(prefix="auto-update-")
@@ -21,7 +21,10 @@ class H(BaseHTTPRequestHandler):
              f"/dl/{n}/ps5torent-{n}.elf": NEW}.get(p)
         if S.get("late") and n in p and S["hits"].count(p) == 1: b = None      # the files of the release are not there at the first look
         if b is None: self.send_error(404); return
-        self.send_response(200); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+        self.send_response(200); self.send_header("Content-Length", str(len(b))); self.end_headers()
+        if S.get("slow") and p.endswith(f"-{n}.elf"):
+            for i in range(0, len(b), 256): self.wfile.write(b[i:i + 256]); self.wfile.flush(); time.sleep(1)
+        else: self.wfile.write(b)
 web = ThreadingHTTPServer(("127.0.0.1", 0), H); threading.Thread(target=web.serve_forever, daemon=True).start()
 ld = socket.create_server(("127.0.0.1", 0)); sent = []
 def loader():
@@ -40,11 +43,11 @@ def run(old="0.5.9", new="0.5.10", known=True, keep=False, **kw):
     os.makedirs(PL, exist_ok=True); os.makedirs(W + "/data/Transmission", exist_ok=True); f = f"{PL}/ps5torent-{old}.elf"
     if known:
         open(f, "wb").write(OLD); json.dump({"filename": os.path.basename(f), "version": old}, open(f + ".json", "w")); open(W + "/data/pldmgr/autoload.txt", "w").write(os.path.basename(f) + "\n")
-    S.clear(); S.update(old=old, new=new, hits=[], history=[f] if known else [], bad=kw.get("bad"), late=kw.get("late"))
+    S.clear(); S.update(old=old, new=new, hits=[], history=[f] if known else [], bad=kw.get("bad"), late=kw.get("late"), slow=kw.get("slow"))
     u = f"http://127.0.0.1:{web.server_port}"
     e = dict(os.environ, no_proxy="127.0.0.1", T_VERSION=old, T_SECONDS=env.pop("T_SECONDS", "6"), PS5TM_UPDATER_API=u + "/latest", PS5TM_UPDATER_RELEASES=u + "/dl", PS5TM_UPDATER_PLDMGR=u + "/history",
              PS5TM_UPDATER_ELFLDR=f"127.0.0.1:{ld.getsockname()[1]}", PS5TM_UPDATER_AUTO_PAUSE="1", **env)
-    return subprocess.run([W + "/t"], env=e, capture_output=True, text=True, timeout=60).stdout
+    return subprocess.run([W + "/t"], env=e, capture_output=True, text=True, timeout=90).stdout
 o = run()
 check("newer release: downloaded, sent to the loader, the old program exits", sent == [NEW] and "EXIT" in o, o)
 check("the file of PLDMGR is replaced, with its description and autoload", os.listdir(PL).count("ps5torent-0.5.10.elf") == 1 and not os.path.exists(PL + "/ps5torent-0.5.9.elf")
@@ -54,6 +57,7 @@ o = run(keep=True); check("the same version is not started again within 10 minut
 o = run(new="0.5.9"); check("the same version: nothing happens", sent == [] and len(S["hits"]) == 1, S["hits"])
 o = run(old="0.5.10", new="0.5.9"); check("an older release: nothing happens", sent == [] and len(S["hits"]) == 1, S["hits"])
 o = run(bad=True); check("a wrong SHA-256: not installed, the old file stays", sent == [] and open(PL + "/ps5torent-0.5.9.elf", "rb").read() == OLD and "EXIT" not in o, o)
+check("... and the failure is told once", o.count("announce: me_update_failed 0.5.10") == 1, o)
 o = run(late=True); check("files of the release appear later: installed at the next attempt", sent == [NEW], o)
 o = run(known=False); check("the started file is unknown: the new version is kept in our folder and started", sent == [NEW] and open(OWN, "rb").read() == NEW, o)
 os.remove(W + "/data/Transmission/update_auto.txt"); o = run(known=False, keep=True)
@@ -61,4 +65,5 @@ check("... and is not downloaded again at the next start", sent == [NEW] and not
 o = run(T_NO_AUTO="1"); check("automatic installing is off: only offered", sent == [] and '"state":"available"' in o, o)
 o = run(T_NO_CHECK="1"); check("checking is off: GitHub is not asked", sent == [] and S["hits"] == [], S["hits"])
 o = run(T_BUSY="1", T_SECONDS="12"); check("waits while an archive is being unpacked", sent == [NEW], o)
+o = run(slow=True, T_SECONDS="50"); check("a slow line (longer than 30 s): installed", sent == [NEW], o)
 print("FAILED" if fails else "all passed"); sys.exit(bool(fails))

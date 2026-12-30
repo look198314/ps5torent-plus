@@ -59,6 +59,11 @@ constexpr char const* OwnDir = "/data/Transmission/update"; // the new version g
 constexpr char const* OwnName = "ps5torent-update.elf";
 constexpr char const* AutoFile = "/data/Transmission/update_auto.txt"; // "<version> <epoch seconds>" of the last automatic restart
 constexpr long AutoRepeatSeconds = 600;  // the same version is not started again by itself within this time (no endless restarts)
+constexpr std::chrono::seconds AutoPause{ 5 * 60 }; // between these attempts
+constexpr char const* NotYet = "the files of the release are not there yet"; // GitHub is still building them: not a failure to report
+constexpr int DownloadAttempts = 3;      // a broken download is started again this many times in a row
+constexpr long SlowLimit = 1000;         // a download is given up only when it brings less than this many bytes a second ...
+constexpr long SlowSeconds = 60;         // ... for this long: a slow line must not end it
 constexpr int AutoRounds = 8;            // attempts of one start of the program: GitHub did not answer, or the files of the release are not there yet
 
 static std::string env_or(char const* name, char const* fallback)
@@ -302,6 +307,15 @@ static bool http_get_retry(std::string const& url, std::string& body, long& stat
     }
 }
 
+// The console gives a socket 64 KB and does not enlarge it, which makes one connection slow; the system may refuse a large size, then a smaller one is asked
+static int download_socket(void*, curl_socket_t fd, curlsocktype)
+{
+    for (int size = 512 * 1024; size > 64 * 1024 && setsockopt(static_cast<int>(fd), SOL_SOCKET, SO_RCVBUF, &size, sizeof(size)) != 0; size /= 2)
+    {
+    }
+    return CURL_SOCKOPT_OK;
+}
+
 static bool http_download(std::string const& url, std::string const& path, std::string& error)
 {
     curl_init_once();
@@ -329,6 +343,10 @@ static bool http_download(std::string const& url, std::string const& path, std::
     }
     char curl_error[CURL_ERROR_SIZE];
     curl_setup(curl, url, curl_error);
+    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 0L); // the 30 s of the small requests are not enough for the whole file
+    curl_easy_setopt(curl, CURLOPT_LOW_SPEED_LIMIT, SlowLimit);
+    curl_easy_setopt(curl, CURLOPT_LOW_SPEED_TIME, SlowSeconds);
+    curl_easy_setopt(curl, CURLOPT_SOCKOPTFUNCTION, download_socket);
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_to_file);
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, file);
     curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
@@ -354,7 +372,7 @@ static bool http_download(std::string const& url, std::string const& path, std::
     {
         unlink(path.c_str());
         error = rc != CURLE_OK ? (curl_error[0] ? std::string{ curl_error } : std::string{ curl_easy_strerror(rc) })
-                              : "the server answered " + std::to_string(status);
+                              : status == 404 ? std::string{ NotYet } : "the server answered " + std::to_string(status);
         return false;
     }
     std::lock_guard<std::mutex> lock{ g_mu };
@@ -1309,7 +1327,7 @@ static void download_thread()
     bool missing = false;
     if (!fetch_sha(latest, new_sha, missing) || missing || new_sha.empty())
     {
-        set_error("cannot read the new version's SHA-256");
+        set_error(missing ? NotYet : "cannot read the new version's SHA-256");
         return;
     }
     SelfInfo info;
@@ -1342,10 +1360,24 @@ static void download_thread()
         g_total = 0;
     }
     std::string error;
-    if (!http_download(asset_url(latest), temp, error))
+    bool got = false;
+    for (int attempt = 1; !got && attempt <= DownloadAttempts && error != NotYet; ++attempt)
+    {
+        if (attempt > 1)
+        {
+            std::this_thread::sleep_for(std::chrono::seconds(5));
+        }
+        shim_log("update: downloading %s (attempt %d of %d)", latest.c_str(), attempt, DownloadAttempts);
+        got = http_download(asset_url(latest), temp, error);
+        if (!got)
+        {
+            shim_log("update: download: %s", error.c_str());
+        }
+    }
+    if (!got)
     {
         unlink(temp.c_str());
-        set_error("download failed: " + error);
+        set_error(error == NotYet ? error : "download failed: " + error);
         return;
     }
     std::string downloaded;
@@ -1465,11 +1497,12 @@ static bool quiet_now()
 // Once per start of the program: check, download, restart into the new version. With update_auto off only the check is made (the page offers the update).
 static void auto_thread()
 {
+    bool told = false;
     for (int round = 0; round < AutoRounds; ++round)
     {
         if (round > 0)
         {
-            std::this_thread::sleep_for(std::chrono::seconds(test_seconds("PS5TM_UPDATER_AUTO_PAUSE", CheckRetry.count())));
+            std::this_thread::sleep_for(std::chrono::seconds(test_seconds("PS5TM_UPDATER_AUTO_PAUSE", AutoPause.count())));
         }
         if (!g_cfg.update_check.load())
         {
@@ -1527,12 +1560,21 @@ static void auto_thread()
         {
             download_thread();
         }
+        bool ready = false;
+        std::string why;
         {
             std::lock_guard<std::mutex> lock{ g_mu };
-            if (g_phase != Phase::Ready)
+            ready = g_phase == Phase::Ready;
+            why = g_error;
+        }
+        if (!ready)
+        {
+            if (download && !told && why != NotYet) // once per start: a silent failure looks like "there is no update"
             {
-                continue; // no answer, or the files of the release are not there yet: later again
+                told = true;
+                ps5tm_announce(true, ps5tm_tr("me_update_failed", { latest, why }).c_str());
             }
+            continue; // no answer, or the files of the release are not there yet: later again
         }
         while (!quiet_now())
         {
