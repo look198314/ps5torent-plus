@@ -8,7 +8,7 @@
 
 [![ps5torent+](https://img.shields.io/github/v/release/look198314/ps5torent-plus?label=ps5torent%2B&color=d33e2c)](../../releases/latest)
 [![license](https://img.shields.io/badge/license-GPL--3.0--or--later-2ea37a)](LICENSE)
-![firmware](https://img.shields.io/badge/firmware%20PS5-14.00%E2%80%9314.42-2b64c9)
+![firmware](https://img.shields.io/badge/firmware%20PS5-14.00%E2%80%9314.42%20%7C%204.00%E2%80%9313.60%20experimental-2b64c9)
 ![interface](https://img.shields.io/badge/interface-English%20%7C%20%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9%20%7C%20%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%81%D1%8C%D0%BA%D0%B0-555)
 
 </div>
@@ -74,8 +74,22 @@ A new version is sent the same way, on top of the running one. After a restart o
 - **Passwords of archives** work for ZIP only. Encrypted RAR and 7z are not supported.
 - **Best drive**: an M.2 SSD, or a USB drive formatted by the console itself.
 - **Sleep**: nothing is downloaded in rest mode. Downloads go on after the console wakes up.
-- **Firmware**: built with SDK support for 14.00–14.42. The fork it is based on was checked on 14.42.
+- **Firmware**: 14.00–14.42; experimental on 4.00–13.60, testers needed ([details](#testers-needed)).
 - **Data** is in `/data/Transmission/`. To remove the program, restart the console and delete this folder.
+
+## Testers needed
+
+ps5torent+ is made for firmware **14.00–14.42**. On **4.00–13.60** it is **experimental**: the SDK supports these versions, but this build has not been checked on them.
+
+If your console has an older firmware, please help. The most useful ones now are **4.51, 5.50, 7.61 and 9.60**.
+
+1. Close games, save your progress and send the file from the [latest release](../../releases/latest) to the console.
+2. Try a download and unpacking a small archive.
+3. On the settings page open **Diagnostics → Prepare report** and look through the file: it has paths and names of torrents.
+4. Fill in the **[firmware test form](../../issues/new?template=firmware.yml)** and attach the report. If the program did not start, tell us that too.
+
+> [!WARNING]
+> On an unchecked firmware the program may not start, or the console may freeze and need a restart. Do not update the firmware for this test: there is no way back.
 
 ## If something does not work
 
