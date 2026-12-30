@@ -43,13 +43,13 @@ class Catalog(BaseHTTPRequestHandler):
             body = json.dumps({"tag_name": Catalog.latest, "html_url": "http://example.invalid/releases/tag/" + Catalog.latest}).encode()
         elif path == "/history":
             body = json.dumps({"history": self.history}).encode()
-        elif path == "/download/0.4/Transmission-0.4.elf.sha256":
-            body = ("%s  Transmission-0.4.elf\n" % OLD_SHA).encode()
-        elif path == "/download/0.5/Transmission-0.5.elf.sha256":
-            body = ("%s  Transmission-0.5.elf\n" % ("0" * 64 if Catalog.bad_sha else NEW_SHA)).encode()
-        elif path == "/download/0.5/Transmission-0.5.elf":
+        elif path == "/download/0.4/ps5torent-0.4.elf.sha256":
+            body = ("%s  ps5torent-0.4.elf\n" % OLD_SHA).encode()
+        elif path == "/download/0.5/ps5torent-0.5.elf.sha256":
+            body = ("%s  ps5torent-0.5.elf\n" % ("0" * 64 if Catalog.bad_sha else NEW_SHA)).encode()
+        elif path == "/download/0.5/ps5torent-0.5.elf":
             body = NEW
-        elif path == "/download/0.4/Transmission-0.4.elf":
+        elif path == "/download/0.4/ps5torent-0.4.elf":
             body = OLD
         else:
             self.send_error(404); return
@@ -110,7 +110,7 @@ def state_is(name):
 def prepare(root, meta, loader_port, latest="0.5"):
     """The stand: the files of 0.4 where PLDMGR keeps them, the local GitHub and PLDMGR, the loader, the manager."""
     shutil.rmtree("/data/pldmgr", ignore_errors=True)
-    path = os.path.join(root, "Transmission-0.4.elf")
+    path = os.path.join(root, "ps5torent-0.4.elf")
     put(path, OLD)
     if meta is None:
         sidecar = path + ".json"
@@ -121,7 +121,7 @@ def prepare(root, meta, loader_port, latest="0.5"):
                        "downloaded_at": "", "install_source_detail": "", "source_name": ""}, f)
         autoload = os.path.join("/data/pldmgr", "autoload.txt")
         os.makedirs("/data/pldmgr", exist_ok=True)
-        open(autoload, "w").write("Transmission-0.4.elf\n")
+        open(autoload, "w").write("ps5torent-0.4.elf\n")
     else:
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(os.path.join(os.path.dirname(path), "meta.json"), "w", encoding="utf-8") as f:
@@ -147,6 +147,7 @@ def prepare(root, meta, loader_port, latest="0.5"):
         "PS5TM_UPDATER_ELFLDR": "127.0.0.1:%d" % loader_port,
     })
     fresh()
+    with open("/data/Transmission/config.cfg", "a", encoding="utf-8") as cfg: cfg.write("update_auto=no\n")   # tests/unit/auto_update_test.py covers the automatic installing
     mgr = start_manager("updater")
     wait(lambda: api("GET", "/api/state")[0] == 200, 40, 0.3)   # /api/state does not start the release check: the first /api/update below does
     return {"path": path, "dir": os.path.dirname(path), "httpd": httpd, "loader": loader, "mgr": mgr}
@@ -175,18 +176,18 @@ def run_case(root, meta, loader_port):
         c, t = api("POST", "/api/update", {"action": "download"})
         harness.check("update: download starts", c == 200 and json.loads(t)["ok"] is True, t)
         r = wait(state_is("ready"), 20, 0.5)
-        new_path = os.path.join(ctx["dir"], "Transmission-0.5.elf")
+        new_path = os.path.join(ctx["dir"], "ps5torent-0.5.elf")
         harness.check("update: the new file is in place and the old one is gone", r and os.path.exists(new_path) and sha(new_path) == NEW_SHA and not os.path.exists(path),
                       api("GET", "/api/update")[1])
         harness.check("update: the folder keeps its name and nothing else is left in it (no .part)", os.path.isdir(ctx["dir"]) and not [f for f in os.listdir(ctx["dir"]) if f.endswith(".part")], os.listdir(ctx["dir"]))
         if meta is None:
             sc = json.load(open(new_path + ".json", encoding="utf-8"))
-            harness.check("update: the 0.5.2 sidecar is complete", sc.get("version") == "0.5" and sc.get("checksum") == NEW_SHA and sc.get("category") == "Networking & Servers" and sc.get("filename") == "Transmission-0.5.elf", sc)
+            harness.check("update: the 0.5.2 sidecar is complete", sc.get("version") == "0.5" and sc.get("checksum") == NEW_SHA and sc.get("category") == "Networking & Servers" and sc.get("filename") == "ps5torent-0.5.elf", sc)
             harness.check("update: the old sidecar is gone", not os.path.exists(path + ".json"), os.listdir(ctx["dir"]))
-            harness.check("update: autoload uses the new file name", "Transmission-0.5.elf" in open("/data/pldmgr/autoload.txt").read(), open("/data/pldmgr/autoload.txt").read())
+            harness.check("update: autoload uses the new file name", "ps5torent-0.5.elf" in open("/data/pldmgr/autoload.txt").read(), open("/data/pldmgr/autoload.txt").read())
         else:
             m = json.load(open(os.path.join(ctx["dir"], "meta.json"), encoding="utf-8"))
-            harness.check("update: the 0.6 meta points at the new file", m.get("filename") == "Transmission-0.5.elf" and m.get("version") == "0.5" and m.get("checksum") == NEW_SHA and m.get("kind") == "local", m)
+            harness.check("update: the 0.6 meta points at the new file", m.get("filename") == "ps5torent-0.5.elf" and m.get("version") == "0.5" and m.get("checksum") == NEW_SHA and m.get("kind") == "local", m)
         c, t = api("POST", "/api/update", {"action": "check"})
         harness.check("update: a check is refused while the installed update waits for the restart", c == 200 and json.loads(t)["ok"] is False and state_is("ready")(), t)
 
@@ -220,7 +221,7 @@ def run_bad_sha(root, loader_port):
         r = wait(state_is("error"), 20, 0.5)
         j = status()
         harness.check("update (wrong SHA-256): the download ends in an error that names the SHA-256", c == 200 and r and "SHA-256" in j.get("error", ""), j)
-        harness.check("update (wrong SHA-256): the old file and its sidecar are untouched, no new file, no .part", os.path.exists(path) and sha(path) == OLD_SHA and not os.path.exists(os.path.join(ctx["dir"], "Transmission-0.5.elf"))
+        harness.check("update (wrong SHA-256): the old file and its sidecar are untouched, no new file, no .part", os.path.exists(path) and sha(path) == OLD_SHA and not os.path.exists(os.path.join(ctx["dir"], "ps5torent-0.5.elf"))
                       and not [f for f in os.listdir(ctx["dir"]) if f.endswith(".part")] and os.path.exists(path + ".json"), os.listdir(ctx["dir"]))
         c, t = api("POST", "/api/update", {"action": "restart"})
         harness.check("update (wrong SHA-256): Restart is refused and the loader got nothing", json.loads(t)["ok"] is False and ctx["loader"].data == b"" and ctx["mgr"].poll() is None, t)
@@ -230,7 +231,7 @@ def run_bad_sha(root, loader_port):
         harness.check("update (retry): it finds the release again", wait(state_is("available"), 15, 0.5), api("GET", "/api/update")[1])
         api("POST", "/api/update", {"action": "download"})
         r = wait(state_is("ready"), 20, 0.5)
-        new_path = os.path.join(ctx["dir"], "Transmission-0.5.elf")
+        new_path = os.path.join(ctx["dir"], "ps5torent-0.5.elf")
         harness.check("update (retry): the second download installs the file", r and os.path.exists(new_path) and sha(new_path) == NEW_SHA and not os.path.exists(path), api("GET", "/api/update")[1])
     finally:
         finish(ctx)
@@ -256,7 +257,7 @@ def run_no_update(root, loader_port):
 def run_retries(root, loader_port):
     """A request of the check that gets no answer at all (a slow DNS, a dropped connection) is made up to 3 times with a pause (here 2 s, the console: 60 s); an HTTP answer is final."""
     os.environ["PS5TM_UPDATER_RETRY_PAUSE"] = "2"
-    sha_path = "/download/0.4/Transmission-0.4.elf.sha256"
+    sha_path = "/download/0.4/ps5torent-0.4.elf.sha256"
     ctx = prepare(root, None, loader_port)
     try:
         Catalog.drop = {"/latest": 2}

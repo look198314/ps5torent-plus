@@ -204,6 +204,8 @@ static std::string config_text(Ps5tmConfig const& c)
     t += "# Ask GitHub for a new release by itself (at most once a day) and offer it on the settings page. The \"Check now\" button\n";
     t += "# of the page works either way.\n";
     t += std::string{ "update_check=" } + yn(c.update_check) + "\n";
+    t += "# When the program starts and there is a newer release: download it, check its SHA-256 and restart into it. Needs update_check=yes.\n";
+    t += std::string{ "update_auto=" } + yn(c.update_auto) + "\n";
     t += "\n";
     t += "# ---------------- Log retention ----------------\n";
     t += "\n";
@@ -302,6 +304,7 @@ static std::string set_by_name(std::string const& key, std::string const& value)
         { "sleep_notify_before", &g_cfg.sleep_notify_before },
         { "keep_awake", &g_cfg.keep_awake },
         { "update_check", &g_cfg.update_check },
+        { "update_auto", &g_cfg.update_auto },
     };
     for (auto const& entry : bools)
     {

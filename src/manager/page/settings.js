@@ -20,7 +20,11 @@ var SCHEMA=[
  {k:'web_openfolder',t:'sel',l:'“Open folder” item',d:'Opens the folder of a torrent in a file manager from its menu.',m:['The item appears in the torrent context menu (right click or long press) on the ps5torent+ page and opens the folder of that torrent in BFpilot (port 5905) or PS5 Web File Manager (port 8888).','In a desktop browser the page opens in a new tab, on the console in the same window.'],o:[['off','Do not show'],['bfpilot','BFpilot'],['webfm','PS5 Web File Manager']]},
  {k:'web_diskbar',t:'sel',l:'Show disk status',d:'A panel above the download list.',m:['“Show used”: disks that hold torrents and downloads. “Show active”: only disks that have running (not stopped) torrents.'],o:[['off','Do not show'],['all','Show used'],['active','Show active']]},
  {k:'web_icons',t:'sel',l:'Icons',d:'Toolbar buttons, menus and torrent icons.',o:[['color','Color'],['mono','Monochrome']]},
- {k:'web_theme',t:'sel',l:'Theme',o:[['dark','Dark'],['light','Light']]}
+ {k:'web_theme',t:'sel',l:'Theme',o:[['dark','Dark'],['light','Light']]},
+ {h:'Updates'},
+ {k:'update_check',t:'bool',l:'Check for updates automatically',d:'Looks for a new version on GitHub when the program starts and once a day. Off: only the “Check now” button looks.'},
+ {k:'update_auto',t:'bool',l:'Install updates automatically',d:'When the program starts and there is a newer version, it is downloaded and started by itself. Torrents are paused for the restart and go on after it.'},
+ {u:1}
 ];
 var EXPERT_SCHEMA=[
  {h:'Ports'},

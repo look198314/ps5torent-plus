@@ -128,6 +128,7 @@ inline constexpr KeyInfo Keys[] = {
     { "sleep_method", true },
     { "keep_awake", true },
     { "update_check", true },
+    { "update_auto", true },
     { "language", true },
     { "web_icons", true },
     { "sleep_warnings_hidden", true },
@@ -264,6 +265,7 @@ int make_listener_scan(int wanted, int preferred, int& actual, int& error);
 bool probe_listener(int port);
 void http_selftest_in_background(int port);
 std::string updater_status_json();
+void updater_auto_start(); // once: looks for a new release and installs it
 std::string updater_action(std::string const& body);
 
 } // namespace ps5tm_ui

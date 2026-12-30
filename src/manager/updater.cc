@@ -39,10 +39,10 @@ namespace
 
 // ---------------------------------------------------------------- configuration
 
-constexpr char const* DefaultApi = ""; // no release source in this build
-constexpr char const* DefaultReleases = ""; // no release source in this build
-constexpr char const* DefaultTag = ""; // no release source in this build
-constexpr char const* DefaultSource = ""; // no release source in this build
+constexpr char const* DefaultApi = "https://api.github.com/repos/look198314/ps5torent-plus/releases/latest";
+constexpr char const* DefaultReleases = "https://github.com/look198314/ps5torent-plus/releases/download";
+constexpr char const* DefaultTag = "https://github.com/look198314/ps5torent-plus/releases/tag/";
+constexpr char const* DefaultSource = "https://github.com/look198314/ps5torent-plus";
 constexpr char const* DefaultHistory = "http://127.0.0.1:8084/history_list";
 constexpr char const* DefaultElfldr = "127.0.0.1:9021";
 constexpr char const* PayloadsDir = "/data/pldmgr/payloads";
@@ -55,6 +55,11 @@ constexpr int RequestAttempts = 3;         // a request of the check that got no
 constexpr long RetryPauseSeconds = 60;     // ... with this pause between the attempts (the test hook PS5TM_UPDATER_RETRY_PAUSE shortens it)
 constexpr char const* StateFile = "/data/Transmission/update_state.txt"; // last_check=<epoch seconds> and last_result=<word> of the last finished check
 constexpr int MaxScanDepth = 3;
+constexpr char const* OwnDir = "/data/Transmission/update"; // the new version goes here when the file that was started is not known (it was sent over the network)
+constexpr char const* OwnName = "ps5torent-update.elf";
+constexpr char const* AutoFile = "/data/Transmission/update_auto.txt"; // "<version> <epoch seconds>" of the last automatic restart
+constexpr long AutoRepeatSeconds = 600;  // the same version is not started again by itself within this time (no endless restarts)
+constexpr int AutoRounds = 8;            // attempts of one start of the program: GitHub did not answer, or the files of the release are not there yet
 
 static std::string env_or(char const* name, char const* fallback)
 {
@@ -66,7 +71,7 @@ static std::string env_or(char const* name, char const* fallback)
 static bool updates_disabled()
 {
     char const* value = std::getenv("PS5TM_NO_UPDATE");
-    return (value && value[0]) || !std::getenv("PS5TM_UPDATER_API"); // this build has no release source of its own
+    return value && value[0];
 }
 
 static std::string api_url() { return env_or("PS5TM_UPDATER_API", DefaultApi); }
@@ -78,7 +83,7 @@ static std::string elfldr_address() { return env_or("PS5TM_UPDATER_ELFLDR", Defa
 
 static std::string asset_url(std::string const& version)
 {
-    return releases_base() + "/" + version + "/Transmission-" + version + ".elf";
+    return releases_base() + "/" + version + "/ps5torent-" + version + ".elf";
 }
 static std::string changelog_url(std::string const& version)
 {
@@ -848,14 +853,19 @@ static bool fetch_sha(std::string const& version, std::string& hash, bool& not_f
 
 // ---------------------------------------------------------------- finding the launched file
 
-static bool path_contains_transmission(std::string const& path)
+static bool path_is_ours(std::string const& path)
 {
-    return lower(path).find("transmission") != std::string::npos;
+    std::string const p = lower(path);
+    return p.find("ps5torent") != std::string::npos || p.find("transmission") != std::string::npos;
 }
 
 static int canonical_score(std::string const& path)
 {
     std::string const p = lower(path);
+    if (p.find("/payloads/ps5torent") != std::string::npos || p.find("/local/ps5torent") != std::string::npos || p.find("/repo/ps5torent") != std::string::npos)
+    {
+        return 2;
+    }
     if (p.find("/payloads/transmission/") != std::string::npos || p.find("/local/transmission/") != std::string::npos ||
         p.find("/repo/transmission@") != std::string::npos)
     {
@@ -895,9 +905,9 @@ static bool find_in_history(std::string const& old_sha, std::string& found)
     for (std::string const& item : paths)
     {
         std::string path = item;
-        // Only a regular .elf file with "transmission" in its path is hashed (never an arbitrary file from the history).
+        // Only a regular .elf file with "ps5torent" or "transmission" in its path is hashed (never an arbitrary file from the history).
         bool const elf = regular_elf(path);
-        bool const named = elf && path_contains_transmission(path);
+        bool const named = elf && path_is_ours(path);
         bool const same = named && hash_matches(path, old_sha);
         if (!same)
         {
@@ -956,7 +966,7 @@ static void scan_for_self(std::string const& dir, std::string const& old_sha, in
             continue; // not an ELF by its name: no realpath/stat for it
         }
         std::string resolved = path;
-        if (!regular_elf(resolved) || !path_contains_transmission(resolved) || !seen.insert(resolved).second)
+        if (!regular_elf(resolved) || !path_is_ours(resolved) || !seen.insert(resolved).second)
         {
             continue;
         }
@@ -1089,7 +1099,7 @@ static bool write_sidecar(SelfInfo const& self, std::string const& target_file, 
     values["source_direct"] = asset_url(version);
     if (values["description"].empty())
     {
-        values["description"] = "Transmission 4.1.4 as a PS5 homebrew payload";
+        values["description"] = "Torrent client, file manager and archive extractor";
     }
     values["last_update"] = today();
     values["version"] = version;
@@ -1178,7 +1188,7 @@ static ApplyResult apply_update(SelfInfo const& self, std::string const& version
     ApplyResult result;
     // The file stays in its folder: PLDMGR does not care what the folder is called. A payload that PLDMGR describes (sidecar or
     // meta.json) gets the canonical name of the new version, a file found elsewhere keeps its name.
-    std::string const target = self.dir + "/" + (self.layout ? "Transmission-" + version + ".elf" : self.filename);
+    std::string const target = self.dir + "/" + (self.layout ? "ps5torent-" + version + ".elf" : self.filename);
     if (rename(temp.c_str(), target.c_str()) != 0)
     {
         result.error = "cannot replace " + target;
@@ -1256,25 +1266,17 @@ static void check_thread()
     }
     std::string old_sha;
     bool old_missing = false;
-    if (!fetch_sha(current, old_sha, old_missing) || old_missing || old_sha.empty())
+    if (!fetch_sha(current, old_sha, old_missing) && !old_missing)
     {
-        shim_log("update: no usable .sha256 for %s (404=%d)", current.c_str(), old_missing ? 1 : 0);
-        if (old_missing)
-        {
-            set_none("notfound", NoWait);
-        }
-        else
-        {
-            set_none("failed", CheckRetry);
-        }
+        set_none("failed", CheckRetry);
         return;
     }
+    // Without the file that was started (sent over the network, or not a build of a release) the new version is kept in OwnDir
     std::string self;
-    if (!find_in_history(old_sha, self) && !scan_for_self(old_sha, self))
+    if (old_missing || old_sha.empty() || (!find_in_history(old_sha, self) && !scan_for_self(old_sha, self)))
     {
-        shim_log("update: the running file was not found");
-        set_none("notfound", NoWait);
-        return;
+        self.clear();
+        shim_log("update: the running file was not found: the new version will be kept in %s", OwnDir);
     }
     shim_log("update: found %s", self.c_str());
     std::string saved;
@@ -1311,9 +1313,28 @@ static void download_thread()
         return;
     }
     SelfInfo info;
-    info.path = self;
-    inspect_self(info);
-    std::string const temp = info.dir + "/." + "Transmission-" + latest + ".elf.part";
+    if (self.empty())
+    {
+        mkdir(OwnDir, 0777);
+        info.path = std::string{ OwnDir } + "/" + OwnName;
+        info.dir = OwnDir;
+        info.filename = OwnName;
+        std::string kept;
+        if (sha256_file(info.path, kept) && kept == new_sha) // downloaded at an earlier start
+        {
+            std::lock_guard<std::mutex> lock{ g_mu };
+            g_target = info.path;
+            g_phase = Phase::Ready;
+            g_error.clear();
+            return;
+        }
+    }
+    else
+    {
+        info.path = self;
+        inspect_self(info);
+    }
+    std::string const temp = info.dir + "/." + "ps5torent-" + latest + ".elf.part";
     unlink(temp.c_str());
     {
         std::lock_guard<std::mutex> lock{ g_mu };
@@ -1413,7 +1434,136 @@ static void restart_thread()
     ps5tm_exit_now();
 }
 
+static long test_seconds(char const* name, long normal) // test hook
+{
+    char const* const value = std::getenv(name);
+    return value && value[0] ? std::strtol(value, nullptr, 10) : normal;
+}
+
+static bool auto_restarted_lately(std::string const& version)
+{
+    std::string text;
+    if (!read_file(AutoFile, text))
+    {
+        return false;
+    }
+    std::size_t const space = text.find(' ');
+    if (space == std::string::npos || text.substr(0, space) != version)
+    {
+        return false;
+    }
+    long long const age = static_cast<long long>(std::time(nullptr)) - std::strtoll(text.c_str() + space + 1, nullptr, 10);
+    return age >= 0 && age < AutoRepeatSeconds;
+}
+
+// Nothing that a restart would break: unpacking, going to sleep, Transmission starting or stopping.
+static bool quiet_now()
+{
+    return !files_job_running() && std::string{ ps5tm_sleep_info().phase } == "idle" && !ps5tm_daemon_info().busy;
+}
+
+// Once per start of the program: check, download, restart into the new version. With update_auto off only the check is made (the page offers the update).
+static void auto_thread()
+{
+    for (int round = 0; round < AutoRounds; ++round)
+    {
+        if (round > 0)
+        {
+            std::this_thread::sleep_for(std::chrono::seconds(test_seconds("PS5TM_UPDATER_AUTO_PAUSE", CheckRetry.count())));
+        }
+        if (!g_cfg.update_check.load())
+        {
+            return;
+        }
+        bool mine = false;
+        {
+            std::lock_guard<std::mutex> lock{ g_mu };
+            if (g_phase == Phase::Idle || g_phase == Phase::Error)
+            {
+                g_phase = Phase::Checking;
+                mine = true;
+            }
+        }
+        if (mine)
+        {
+            check_thread();
+        }
+        for (bool waiting = !mine; waiting;) // the page has started a check or a download
+        {
+            std::this_thread::sleep_for(std::chrono::seconds(1));
+            std::lock_guard<std::mutex> lock{ g_mu };
+            waiting = g_phase == Phase::Checking || g_phase == Phase::Downloading;
+        }
+        bool download = false;
+        std::string latest;
+        {
+            std::lock_guard<std::mutex> lock{ g_mu };
+            if (g_phase == Phase::Idle && g_last_result != "failed")
+            {
+                return; // this is the newest version
+            }
+            latest = g_latest;
+            if (g_phase == Phase::Available)
+            {
+                if (!g_cfg.update_auto.load())
+                {
+                    return;
+                }
+                if (!auto_restarted_lately(latest))
+                {
+                    g_phase = Phase::Downloading;
+                    g_done = 0;
+                    g_total = 0;
+                    download = true;
+                }
+                else
+                {
+                    shim_log("update: %s was already started by itself a moment ago: not again", latest.c_str());
+                    return;
+                }
+            }
+        }
+        if (download)
+        {
+            download_thread();
+        }
+        {
+            std::lock_guard<std::mutex> lock{ g_mu };
+            if (g_phase != Phase::Ready)
+            {
+                continue; // no answer, or the files of the release are not there yet: later again
+            }
+        }
+        while (!quiet_now())
+        {
+            std::this_thread::sleep_for(std::chrono::seconds(2));
+        }
+        {
+            std::lock_guard<std::mutex> lock{ g_mu };
+            if (g_restarting || !g_cfg.update_auto.load())
+            {
+                return;
+            }
+            g_restarting = true;
+            g_restart_error.clear();
+        }
+        atomic_write(AutoFile, latest + " " + std::to_string(static_cast<long long>(std::time(nullptr))) + "\n");
+        shim_log("update: restarting into %s", latest.c_str());
+        ps5tm_announce(true, ps5tm_tr("me_update_installing", { latest }).c_str());
+        restart_thread(); // does not return when the new version was started
+        return;
+    }
+}
+
 } // namespace
+
+void updater_auto_start()
+{
+    if (!updates_disabled() && !debug_version(ps5tm_version()))
+    {
+        std::thread(auto_thread).detach();
+    }
+}
 
 std::string updater_status_json()
 {
@@ -1463,10 +1613,6 @@ std::string updater_action(std::string const& body)
     std::string const& action = args["action"];
     if (action == "check")
     {
-        if (api_url().empty())
-        {
-            return "{\"ok\":false,\"message\":\"updates are switched off in this build\"}";
-        }
         {
             std::lock_guard<std::mutex> lock{ g_mu };
             if (g_phase == Phase::Checking || g_phase == Phase::Downloading)

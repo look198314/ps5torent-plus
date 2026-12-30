@@ -335,6 +335,12 @@ extern "C" void* ps5tm_ui_thread(void*)
                         announced_port = actual;
                         ps5tm_announce(g_cfg.notify_startup, ps5tm_tr("me_page_started", { std::string{ ps5tm_ip() } + ":" + std::to_string(actual) + "/", std::to_string(wanted_port) }).c_str());
                     }
+                    static bool update_started = false;
+                    if (!update_started)
+                    {
+                        update_started = true;
+                        updater_auto_start();
+                    }
                     // Icon: on first start (if the setting is on) and on a port change (the icon link contains the port)
                     if ((g_cfg.install_icon && !icon_startup_done) || (port_changed && icon_installed()))
                     {

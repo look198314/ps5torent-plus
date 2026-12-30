@@ -325,6 +325,11 @@
 "the_icon_opens_this_page_in" = "The icon opens this page in the PS5 browser."
 "the_app_registers_a_separate_short" = "The app registers a separate short process, ps5torent+_i.elf, with the system (the Payload Manager method): if it hangs, the manager and ps5torent+ are not affected, and there will be no automatic retries."
 "installation_takes_a_few_seconds" = "Installation takes a few seconds."
+"updates" = "Updates"
+"check_for_updates_automatically" = "Check for updates automatically"
+"looks_for_a_new_version_on" = "Looks for a new version on GitHub when the program starts and once a day. Off: only the “Check now” button looks."
+"install_updates_automatically" = "Install updates automatically"
+"when_the_program_starts_and_there" = "When the program starts and there is a newer version, it is downloaded and started by itself. Torrents are paused for the restart and go on after it."
 "update_available_title" = "Update available"
 "a_new_version_is_available" = "A new version is available:"
 "whats_new" = "What’s new"
@@ -492,6 +497,7 @@
 "me_w_remove" = "remove"
 "me_page_nohttp" = "ps5torent+: the settings page does not answer HTTP requests. Details: shim.log"
 "me_page_port" = "ps5torent+: settings page cannot use port {1} (errno {2}). Retrying."
+"me_update_installing" = "ps5torent+\nInstalling the new version {1}. The program restarts, the downloads will go on."
 "me_page_started" = "ps5torent+\nSettings page: http://{1} (port {2} is busy, the first free one is used)"
 
 // ---- Other messages.

@@ -25,6 +25,7 @@
 - **Remote control** from a phone or a computer in the same network, through the browser
 - **File manager**: browse, create, rename and delete
 - **Unpacking** of ZIP, RAR, 7z, TAR, TAR.GZ, TAR.XZ, GZ and XZ, split archives included
+- **Automatic updates**: when the program starts, it installs a newer release by itself (can be switched off in the settings)
 - **Turn off when done**: the console powers off after the last download
 - **Speed test** that shows what limits a download: the network, the drive or the processor
 - **Protection of USB drives**: exFAT and FAT32 drives get a safe way of writing
@@ -54,7 +55,7 @@
 
 3. Wait for the notification with the address of the program.
 
-A new version is sent the same way, on top of the running one. After a restart of the console send the file again.
+A new version installs by itself: when the program starts, it checks the [releases](../../releases), downloads the newer file, compares its SHA-256 and restarts. It can be switched off in **Settings → Updates**. After a restart of the console send the file again.
 
 | Page | Address |
 |---|---|

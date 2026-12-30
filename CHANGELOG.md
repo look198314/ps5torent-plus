@@ -5,6 +5,10 @@ the heading of every version is `## [<version>]` (no date: the date of a release
 becomes the notes of the GitHub release (see `docs/releasing.md`). A release only needs `VERSION` to be raised and the section to be written.
 Every bullet is ONE line (no wrapped lines). `VERSION` is raised only after the current version has been tagged: until then new changes go into the section of that version.
 
+## [0.5.7]
+
+- Automatic updates: when the program starts and there is a newer release, it is installed by itself (can be switched off in Settings → Updates).
+
 ## [0.5.6] - 2026-12-30
 
 - Speed profile, set once: uTP off, encryption "allowed", cache 64 MB, 40 peers per torrent and 100 in total, one download at a time.
