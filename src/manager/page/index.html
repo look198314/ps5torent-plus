@@ -1,24 +1,24 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Transmission for PS5: settings</title>
+<title>ps5torent+: settings</title>
 <link rel="icon" type="image/png" href="/favicon.png">
 <style>
 @@STYLE@@
 </style></head><body>
-<button id="quitBtn" title="Exit Transmission" aria-label="Exit Transmission"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e6e9ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg></button>
+<button id="quitBtn" title="Exit ps5torent+" aria-label="Exit ps5torent+"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e6e9ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg></button>
 <button id="bell" title="Notifications"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e6e9ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span id="bellBadge"></span></button>
 <div id="bellPanel"></div>
 <div id="quitModal" class="modal red" style="display:none" role="dialog" aria-modal="true"><div class="modal-card">
-<h3>Exit Transmission?</h3>
-<p>Active downloads will be paused and remembered, Transmission (the daemon) will shut down cleanly, then this page will close together with the Transmission.elf manager.</p>
-<p>You can start it again by sending Transmission.elf to the console: the paused downloads will resume.</p>
+<h3>Exit ps5torent+?</h3>
+<p>Active downloads will be paused and remembered, ps5torent+ (the daemon) will shut down cleanly, then this page will close together with the ps5torent+ manager.</p>
+<p>You can start it again by sending ps5torent+ to the console: the paused downloads will resume.</p>
 <div class="modal-btns"><button id="quitCancel" class="alt">Cancel</button><button id="quitConfirm" class="danger">Exit</button></div>
 </div></div>
 <div id="quitDone" class="modal" style="display:none" role="dialog" aria-modal="true"><div class="modal-card">
-<div class="quit-head"><span id="quitSpin" class="spin" aria-hidden="true"></span><h3 id="quitDoneTitle">Transmission is closing</h3></div>
+<div class="quit-head"><span id="quitSpin" class="spin" aria-hidden="true"></span><h3 id="quitDoneTitle">ps5torent+ is closing</h3></div>
 <p id="quitDoneText">Downloads are being paused and the daemon is shutting down. This takes a few seconds.</p>
-<p>To start it again, send Transmission.elf to the console.</p>
+<p>To start it again, send ps5torent+ to the console.</p>
 <div class="modal-btns"><button id="quitClose" class="alt" style="display:none">Close</button></div>
 </div></div>
 <div id="updModal" class="modal green" style="display:none" role="dialog" aria-modal="true"><div class="modal-card">
@@ -67,13 +67,13 @@
 </div></div>
 <div id="saveBar"><button id="save">Save</button><button id="reset" class="alt" style="display:none">Reset changes</button><span id="saveMsg" class="msg" style="display:none"></span></div>
 <main>
-<div class="hd"><img src="/icon-128.png" width="56" height="56" alt=""><div><h1>Transmission for PS5</h1>
+<div class="hd"><img src="/icon-128.png" width="56" height="56" alt=""><div><h1>ps5torent+</h1>
 <div id="top" class="help">Loading…</div></div></div>
 
-<h2>Transmission</h2>
+<h2>ps5torent+</h2>
 <div class="card"><div class="kv" id="dmRow" style="display:none"><span>Status</span><span id="dmState">…</span></div>
 <div class="help" id="dmNote"></div>
-<p style="display:flex;align-items:center;gap:10px"><button id="dmBtn" class="danger">…</button><span id="dmMsg" class="msg"></span><a id="trLink" href="#" style="display:none;margin-left:auto">Open the Transmission web interface</a></p>
+<p style="display:flex;align-items:center;gap:10px"><button id="dmBtn" class="danger">…</button><span id="dmMsg" class="msg"></span><a id="trLink" href="#" style="display:none;margin-left:auto">Open the ps5torent+ web interface</a></p>
 <div id="status"></div></div>
 <h2>Download folders</h2>
 <div class="card" id="fdCard">
@@ -112,7 +112,7 @@
 <div id="accDiagBody" style="display:none">
 <div class="card">
 <div id="dgStatus"></div>
-<div class="help" id="dgInfo">If something does not work, press the button and send the report to the author. It has the version, the settings, the drives and the logs. Look it through before you send it: it has paths and the names of your torrents. The address of the console is hidden.</div>
+<div class="help" id="dgInfo">If something does not work, press the button and send the report to whoever helps you. It has the version, the settings, the drives and the logs. Look it through before you send it: it has paths and the names of your torrents. The address of the console is hidden.</div>
 <div class="btnrow"><button id="dgReport">Prepare report</button></div>
 <div class="help" id="dgMsg" style="display:none"></div>
 </div>
@@ -120,15 +120,15 @@
 <div class="acc" id="accCredits"><button type="button" class="acc-head" id="accCreditsBtn" aria-expanded="false"><span>Credits and licenses</span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
 <div id="accCreditsBody" style="display:none">
 <div class="card"><div class="credit">
-<p>Transmission icon: <a href="https://github.com/Zabriskije" target="_blank" rel="noopener">Zabriskije</a> (<a href="https://github.com/transmission/transmission/discussions/5479" target="_blank" rel="noopener">discussion thread</a>).</p>
 <p>Original PS5 port: <a href="https://github.com/freefelt/Transmission-PS5" target="_blank" rel="noopener">freefelt/Transmission-PS5</a>. This fork adds PS5 14.00–14.42 SDK support and macOS build fixes.</p>
+<p>PS5 14.00–14.42 support: gorodtsovandrey-arch. Changes of this build: look198314.</p>
 <p>Examples and sources that helped the development: <a href="https://github.com/ItsBlurf/BFpilot" target="_blank" rel="noopener">BFpilot</a> (icon registration through SceIpmi and SceAppInstUtil), <a href="https://github.com/itsPLK/ps5-payload-manager" target="_blank" rel="noopener">Payload Manager</a> (process names, icon installation, process memory, finding the started file for the update), <a href="https://github.com/drakmor/shadowMountPlus" target="_blank" rel="noopener">ShadowMountPlus</a> (set of libraries, safe USB eject, the power state of the console), <a href="https://github.com/ps5-payload-dev/websrv" target="_blank" rel="noopener">websrv</a> and <a href="https://github.com/ps5-payload-dev/ftpsrv" target="_blank" rel="noopener">ftpsrv</a> (installing a shortcut app), <a href="https://github.com/ps5-payload-dev/sdk" target="_blank" rel="noopener">ps5-payload-sdk</a> (John Törnblom) and <a href="https://github.com/transmission/transmission" target="_blank" rel="noopener">Transmission</a>.</p>
 <p>Sleep and power off: <a href="https://github.com/ps5-linux/ps5-linux-loader" target="_blank" rel="noopener">ps5-linux-loader</a> (the way to enter rest mode), <a href="https://github.com/MasterPS0/PS5-Power-Payloads-Project" target="_blank" rel="noopener">PS5-Power-Payloads-Project</a> (power off and rest mode calls), <a href="https://github.com/deox1111/ps5-library" target="_blank" rel="noopener">ps5-library</a> (ideas about working in rest mode and device pairing), <a href="https://github.com/manos555555/PS5-Suite" target="_blank" rel="noopener">PS5-Suite</a> (a note about the official power off calls).</p>
 <p>Transmission is distributed under the GPL license (version 2 or 3, your choice).</p>
-<p>Icons on the Transmission page: monochrome <a href="https://github.com/lucide-icons/lucide" target="_blank" rel="noopener">Lucide</a> (ISC); color: toolbar buttons and the USB drive icon <a href="https://github.com/Richard9394/MingCute" target="_blank" rel="noopener">MingCute</a> (Apache-2.0), torrent icons <a href="https://github.com/microsoft/fluentui-emoji" target="_blank" rel="noopener">Fluent Emoji</a> (MIT), the internal drive <a href="https://github.com/microsoft/fluentui-system-icons" target="_blank" rel="noopener">Fluent UI System Icons</a> (MIT). The M.2 SSD icon was drawn for this project. The sets were taken through <a href="https://iconify.design" target="_blank" rel="noopener">Iconify</a>.</p>
+<p>Icons on the ps5torent+ page: monochrome <a href="https://github.com/lucide-icons/lucide" target="_blank" rel="noopener">Lucide</a> (ISC); color: toolbar buttons and the USB drive icon <a href="https://github.com/Richard9394/MingCute" target="_blank" rel="noopener">MingCute</a> (Apache-2.0), torrent icons <a href="https://github.com/microsoft/fluentui-emoji" target="_blank" rel="noopener">Fluent Emoji</a> (MIT), the internal drive <a href="https://github.com/microsoft/fluentui-system-icons" target="_blank" rel="noopener">Fluent UI System Icons</a> (MIT). The M.2 SSD icon was drawn for this project. The sets were taken through <a href="https://iconify.design" target="_blank" rel="noopener">Iconify</a>.</p>
 </div></div>
 </div></div>
-<p class="repo">Project repository: <a href="https://github.com/gorodtsovandrey-arch/Transmission-PS5" target="_blank" rel="noopener">https://github.com/gorodtsovandrey-arch/Transmission-PS5</a></p>
+<p class="repo">Build and changes: look198314</p>
 </main>
 <script>
 @@SCRIPT@@

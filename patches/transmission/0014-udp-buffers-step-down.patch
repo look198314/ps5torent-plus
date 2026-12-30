@@ -1,0 +1,50 @@
+Subject: uTP socket buffers: step down until the system accepts, log the result
+
+--- a/libtransmission/tr-udp.cc
++++ b/libtransmission/tr-udp.cc
+@@ -28,6 +28,16 @@
+ namespace
+ {
+ 
++// ps5torent+: FreeBSD (the console) refuses a buffer above its limit instead of clipping it, and the socket would stay
++// with the small default. Ask for half until the system accepts.
++void set_buffer_stepping_down(tr_socket_t fd, int option, int size)
++{
++    while (size >= 64 * 1024 && setsockopt(fd, SOL_SOCKET, option, reinterpret_cast<char const*>(&size), sizeof(size)) < 0)
++    {
++        size /= 2;
++    }
++}
++
+ // Since we use a single UDP socket in order to implement multiple
+ // µTP sockets, try to set up huge buffers.
+ void set_socket_buffers(tr_socket_t fd, bool large)
+@@ -41,17 +51,8 @@
+     socklen_t rbuf_len = sizeof(rbuf);
+     socklen_t sbuf_len = sizeof(sbuf);
+ 
+-    int size = large ? RecvBufferSize : SmallBufferSize;
+-    if (setsockopt(fd, SOL_SOCKET, SO_RCVBUF, reinterpret_cast<char const*>(&size), sizeof(size)) < 0)
+-    {
+-        tr_logAddDebug(fmt::format("Couldn't set receive buffer: {}", tr_net_strerror(sockerrno)));
+-    }
+-
+-    size = large ? SendBufferSize : SmallBufferSize;
+-    if (setsockopt(fd, SOL_SOCKET, SO_SNDBUF, reinterpret_cast<char const*>(&size), sizeof(size)) < 0)
+-    {
+-        tr_logAddDebug(fmt::format("Couldn't set send buffer: {}", tr_net_strerror(sockerrno)));
+-    }
++    set_buffer_stepping_down(fd, SO_RCVBUF, large ? RecvBufferSize : SmallBufferSize);
++    set_buffer_stepping_down(fd, SO_SNDBUF, large ? SendBufferSize : SmallBufferSize);
+ 
+     if (large)
+     {
+@@ -65,6 +66,8 @@
+             sbuf = 0;
+         }
+ 
++        tr_logAddWarn(fmt::format("uTP socket buffers: receive {}, send {}", rbuf, sbuf));
++
+         if (rbuf < RecvBufferSize)
+         {
+             tr_logAddDebug(fmt::format("Couldn't set receive buffer: requested {}, got {}", RecvBufferSize, rbuf));

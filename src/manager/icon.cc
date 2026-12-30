@@ -58,7 +58,7 @@ static std::string param_json()
     return std::string{ "{\n    \"titleId\": \"" } + TitleId +
         "\",\n    \"applicationCategoryType\": 65536,\n    \"deeplinkUri\": \"http://127.0.0.1:" + std::to_string(icon_link_port()) +
         "/\",\n    \"localizedParameters\": {\n        \"defaultLanguage\": \"en-US\",\n        \"en-US\": {\n"
-        "            \"titleName\": \"Transmission\"\n        }\n    }\n}";
+        "            \"titleName\": \"ps5torent+\"\n        }\n    }\n}";
 }
 
 // "Installed" = the app is registered in the system: the folder exists and so does the marker the manager writes only after
@@ -184,7 +184,19 @@ static std::string icon_install_impl(bool& changed)
         return "";
     }
     changed = true;
-    bool const existed = icon_installed();
+    bool existed = icon_installed();
+    if (existed && !file_matches(IconFile, icon0_png, icon0_png_len))
+    {
+        // The system shows its own copy of the image made at registration: a new image needs a new registration
+        std::string const gone = icon_run_helper("remove");
+        shim_log("icon: the image changed, the old app was removed first: %s", gone.empty() ? "ok" : gone.c_str());
+        if (!gone.empty())
+        {
+            return gone;
+        }
+        std::remove(IconRegisteredFile);
+        existed = false;
+    }
     struct stat dir_st;
     bool const dir_existed = stat(IconDir, &dir_st) == 0;
     if ((mkdir(IconDir, 0755) != 0 && errno != EEXIST) || (mkdir(IconSceSys, 0755) != 0 && errno != EEXIST))

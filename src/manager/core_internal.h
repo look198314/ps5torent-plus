@@ -617,7 +617,7 @@ struct SleepShared
 extern SleepShared g_sl;
 extern char g_sleep_by[64];
 extern pthread_mutex_t g_sleep_by_mutex;
-inline constexpr char const* DaemonName = "transmission_d.elf";
+inline constexpr char const* DaemonName = "ps5torent+_d.elf";
 
 inline constexpr char const* DaemonLog = "/data/Transmission/logs/daemon.log";
 

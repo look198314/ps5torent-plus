@@ -1,231 +1,123 @@
 <div align="center">
 
-<h1><img src="resources/icon128.png" width="96" align="middle" alt="">&nbsp; Transmission for PS5</h1>
+<img src="docs/images/banner.png" alt="ps5torent+" width="100%">
 
-**English** · [Русский](README.ru.md)
+**Torrent client, file manager and archive extractor for PS5 homebrew. One file, no PC needed after the start.**
 
-**An unofficial, open-source torrent client for the PS5 homebrew scene.**
-[Transmission](https://transmissionbt.com) 4.1.4 as one payload file. Download torrents straight to your console.
+**English** · [Русский](README.ru.md) · [Українська](README.uk.md)
 
-[![Release](https://img.shields.io/github/v/release/gorodtsovandrey-arch/Transmission-PS5?label=release)](https://github.com/gorodtsovandrey-arch/Transmission-PS5/releases/latest)
-[![License](https://img.shields.io/badge/license-GPL--3.0--or--later-green)](LICENSE)
-[![PS5 firmware](https://img.shields.io/badge/PS5%20firmware-14.42%20tested%20%C2%B7%2010.01%E2%80%9314.42%20SDK-brightgreen)](#-good-to-know)
-[![Transmission](https://img.shields.io/badge/Transmission-4.1.4-d33e2c)](https://transmissionbt.com)
-[![UI](https://img.shields.io/badge/UI-English%20%7C%20Русский-blue)](#-languages)
-[![Downloads](https://img.shields.io/github/downloads/gorodtsovandrey-arch/Transmission-PS5/total)](https://github.com/gorodtsovandrey-arch/Transmission-PS5/releases)
-[![Stars](https://img.shields.io/github/stars/gorodtsovandrey-arch/Transmission-PS5?style=flat)](https://github.com/gorodtsovandrey-arch/Transmission-PS5/stargazers)
-[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](#-contributing)
+[![license](https://img.shields.io/badge/license-GPL--3.0--or--later-2ea37a)](LICENSE)
+![firmware](https://img.shields.io/badge/firmware%20PS5-14.00%E2%80%9314.42-2b64c9)
+![Transmission](https://img.shields.io/badge/Transmission-4.1.4-d33e2c)
+![interface](https://img.shields.io/badge/interface-English%20%7C%20%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9%20%7C%20%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%81%D1%8C%D0%BA%D0%B0-555)
 
 </div>
 
 > [!IMPORTANT]
-> **PS5 14.00–14.42 fork.** Maintained fork of [`freefelt/Transmission-PS5`](https://github.com/freefelt/Transmission-PS5), built with
-> `ps5-payload-dev/sdk` `v0.50` + commit [`dfcd88c`](https://github.com/ps5-payload-dev/sdk/commit/dfcd88c5b30c6afd60a8ee771e46fef23e6a6aa0)
-> (`crt/` updates for newer firmwares) and macOS build support. Hardware-verified on PS5 **14.42**; upstream releases were tested on
-> **11.20** and reported working on **10.01**, **11.60**, and **13.60**. Your console must **already** be able to run payloads (an ELF loader listening on port 9021). This project does not jailbreak anything and does not help with it.
+> Your console must **already** be able to run payloads (an ELF loader on port 9021). This project does not jailbreak anything and does not help with it.
+> Unofficial: not made or supported by Sony or by the Transmission project. Download only what you have the right to download.
 
-> [!NOTE]
-> **Unofficial.** This project is not made, endorsed or supported by the Transmission project or by Sony. "Transmission" is the name of the
-> original program, "PlayStation" and "PS5" belong to Sony. They are used here only to say what this is for.
+## What it does
 
-## ✨ What you get
+- **Downloads** from `.torrent` files and magnet links straight to the console: internal drive, M.2 SSD or USB
+- **Side menu** with filters, speed, seeds and peers, time left and download time
+- **Remote control** from a phone or a computer in the same network, through the browser
+- **File manager**: browse, create, rename and delete
+- **Unpacking** of ZIP, RAR, 7z, TAR, TAR.GZ, TAR.XZ, GZ and XZ, split archives included
+- **Turn off when done**: the console powers off after the last download
+- **Speed test** that shows what limits a download: the network, the drive or the processor
+- **Protection of USB drives**: exFAT and FAT32 drives get a safe way of writing
+- **Three languages**: English, Russian, Ukrainian; more can be added as a text file
 
-- **The Transmission web page** on port 9091, made to look good in the PS5 browser: dark and light themes, a panel with free space on your disks, tiles for choosing a folder.
-- **A settings page** on port 9092: the state of Transmission, a bell with notifications, and every setting in one place.
-- **Download folders you choose.** Torrents can only go to the folders you put on a list. A folder on a disk that is not plugged in is never used, so Transmission cannot fill the console's own memory by accident.
-- **Care for USB disks.** Disks formatted as exFAT or FAT32 can make a console hang on big torrents. A per-torrent "USB disk fix" prevents that, and the folder picker warns you. A USB disk can be unmounted from the page.
-- **A watchdog.** It starts, stops and restarts Transmission when it hangs or when the network changes, and remembers which torrents were running.
-- **Sleep and power.** When all downloads are finished, the console goes to rest mode or turns off. Downloads pause while a game is on the screen. Transmission is stopped cleanly before the console sleeps or shuts down and starts again after the wake-up.
-- **Updating from the settings page.** The page offers a new release and installs it (for a file started through Payload Manager).
-- **A .torrent file chooser for the console.** The PS5 browser has no working file chooser, so the page brings its own: it lists the disks of the console and the `.torrent` files on them.
-- **Notifications** on the console and in a log.
-- **English and Russian** are built in; any other language is a plain text file ([how](#-languages)).
-- An optional **icon** on the "Media" tab that opens the settings page.
+## Screenshots
 
-## 📸 Screenshots
+![Downloads](docs/images/en-web-ui.png)
 
-*Screenshots from a desktop browser.*
-
-|  |  |
+| File manager and unpacking | Settings |
 |:--:|:--:|
-| ![The Transmission page](docs/images/en-web-ui.png) | ![Adding a torrent](docs/images/en-add-dialog.png) |
-| The Transmission page | Adding a torrent |
-| ![The settings page](docs/images/en-settings-top.png) | ![Download folders](docs/images/en-folders.png) |
-| The settings page | Download folders |
-| ![Choosing a folder](docs/images/en-folder-picker.png) | ![Notifications](docs/images/en-notifications.png) |
-| Choosing a folder | Notifications |
+| ![File manager and unpacking](docs/images/en-files.png) | ![Settings](docs/images/en-settings.png) |
 
-## 📥 Install
+*Taken on a computer with demo files. The speeds in the pictures are not a benchmark.*
 
-**What you need:** a PS5 that can already run payloads, and a phone or a computer in the **same home network** as the console.
+## Install
 
-### Step 1. Download the file
+1. Download `ps5torent-<version>.elf` from the **[latest release](../../releases/latest)**.
+2. Send it to your console: through [Payload Manager](https://github.com/itsPLK/ps5-payload-manager), or from a terminal (put in the IP address of your PS5):
 
-👉 **[Open the latest release](https://github.com/gorodtsovandrey-arch/Transmission-PS5/releases/latest)**
+   ```sh
+   # Linux
+   nc -q0 192.168.1.42 9021 < ps5torent-<version>.elf
+   # macOS
+   nc -w 3 192.168.1.42 9021 < ps5torent-<version>.elf
+   ```
 
-On that page scroll down to **Assets** and click the file **`Transmission-<version>.elf`**: it downloads to your computer.
-The version is always in the name of the file, so you can see which one you have. Older versions are on the [page with all releases](https://github.com/gorodtsovandrey-arch/Transmission-PS5/releases).
+3. Wait for the notification with the address of the program.
 
-### Step 2. Find the address of your PS5
+A new version is sent the same way, on top of the running one. After a restart of the console send the file again.
 
-On the PS5 open **Settings → Network → Connection Status → View Connection Status**. Write down the **IP address**, for example `192.168.1.42`.
+| Page | Address |
+|---|---|
+| Downloads | `http://<PS5 IP>:9091` |
+| Settings | `http://<PS5 IP>:9092` |
+| File manager | `http://<PS5 IP>:9092/files` |
+| Speed test | `http://<PS5 IP>:9092/speed` |
 
-### Step 3. Send the file to the console
+## First steps
 
-Send the file to the **ELF loader** of your console, port **9021**. Use your usual payload sender (or copy it to `pldmgr` / `elnino_autoloader`), or send it from a terminal (replace `192.168.1.42` with your PS5 IP):
+1. Open the settings page and add a **download folder**. Without one, torrents are not accepted: this protects the memory of the console.
+2. Open the downloads page and press **Add torrent** or **Open .torrent file**.
+3. To unpack an archive, open **File manager** and press **Unpack** next to it. The files go to a new folder beside the archive.
 
-- **macOS:**
+## Good to know
 
-```sh
-nc -w 3 192.168.1.42 9021 < Transmission-<version>.elf
-```
+- **There is no password.** Anyone in your home network can open the pages and delete files. Do not forward ports 9091 and 9092 to the internet.
+- **Passwords of archives** work for ZIP only. Encrypted RAR and 7z are not supported.
+- **Best drive**: an M.2 SSD, or a USB drive formatted by the console itself.
+- **Sleep**: nothing is downloaded in rest mode. Downloads go on after the console wakes up.
+- **Firmware**: built with SDK support for 14.00–14.42. The fork it is based on was checked on 14.42.
+- **Data** is in `/data/Transmission/`. To remove the program, restart the console and delete this folder.
 
-- **Linux:**
-
-```sh
-nc -q0 192.168.1.42 9021 < Transmission-<version>.elf
-```
-
-### Step 4. Wait for the message
-
-After a few seconds the console shows a notification with an address like `http://192.168.1.42:9092`. That is your **settings page**.
-
-### Step 5. Open the settings page
-
-On your phone or computer open that address in a browser. You should see the page "Transmission for PS5". 🎉
-
-### Step 6. Choose a folder for your downloads (you must do this once)
-
-1. On the settings page find the card **Download folders** and press **+ Add**.
-2. Choose a disk and a folder. The M.2 SSD is the best place (it is shown as `/mnt/ext1`). USB disks are `/mnt/usb0`, `/mnt/usb1`...
-3. Press **Choose this folder**.
-
-Without a folder Transmission **refuses** to add torrents. This is on purpose: it protects your console.
-
-### Step 7. Add a torrent
-
-1. Open **`http://<your PS5 IP>:9091`** (for example `http://192.168.1.42:9091`). This is the Transmission page.
-2. Press **Open torrent**, paste a link (or choose a file), pick your folder from the tiles and press **Add**.
-   In the PS5 browser the native file chooser does not work: press **Choose a .torrent file**, pick the file on a disk of the console (Data, M.2 SSD or a USB drive) and then **Add**.
-3. Watch it download. 🚀
-
-> [!TIP]
-> You can do steps 5 to 7 from the PS5's own browser, too. And after a reboot of the console just send the `Transmission-<version>.elf` file again (Step 3).
-
-### Update, stop, remove
-
-- **Update:** once a day (and when you press **Check now** in *Settings → Updates*) the settings page looks for a newer release. If there is one, a link "update available N" appears next to the version: it opens a window where you press **Update** (the file is downloaded, checked against its SHA-256 and put in place of the old one) and then **Restart**. This works when Transmission was started from [Payload Manager](https://github.com/itsPLK/ps5-payload-manager) (or its file lies in `/data/pldmgr/payloads` or on a USB disk). Otherwise send the new file again (Step 3): the manager is replaced, and a running Transmission is restarted by itself only if the new file brings a different Transmission build (the torrents are paused and resumed).
-- **Stop completely:** on the settings page press the exit button in the top-left corner. Your torrents are paused and remembered.
-- **Remove:** restart the console and do not send the file again. If you installed the icon, press **Remove** in the icon section first. All data is in `/data/Transmission/`; delete that folder if you want to remove everything.
-
-## 💡 Good to know
-
-- **Best disk:** the M.2 SSD, or a USB disk that you formatted **with the console** as "extended storage".
-- **exFAT and FAT32 disks** work, but only with the **USB disk fix** (it is on by default for them). Without it a big torrent can freeze the whole console. The picker shows a red "not recommended" next to such disks.
-- **Do not pull a USB disk out** while torrents are running. Use the eject button (**Unmount the drive**) next to the folder on the settings page (for the console's extended storage it may refuse: then use "Safely remove from PS5" in the console settings).
-- **No password.** The settings page and the web interface are open to everyone in your home network, which is fine at home. Do not forward their ports to the internet.
-- **Verified on firmware 14.42** in this fork (using `ps5-payload-sdk` `v0.50` + commit `dfcd88c`). Upstream was tested on 11.20 and reported working on 10.01, 11.60 and 13.60. If you try another one, please tell us how it went (open an issue).
-
-## 🛟 Something does not work?
+## If something does not work
 
 | Problem | What to do |
 |---|---|
-| The page does not open | Check that your phone or computer is in the same network as the PS5, and use the exact address from the notification. If port 9092 is busy, the next free port is used, and the notification shows it. |
-| "Folder is not in the list" or a torrent is not added | Add a download folder first (Step 6). |
-| A folder says "disk not connected" | Plug the disk in again. Torrents on a missing disk are never started. |
-| Transmission does not work after sleep | Transmission is stopped before the console sleeps and starts again a few seconds after it wakes up (the torrents resume). If that did not happen, prepare a report (see below) and, as a workaround, send the file again (Step 3). |
-| The console freezes with a USB disk | Make sure the **USB disk fix** was on for that torrent, or use the M.2 SSD. |
+| “Launch error (400)” in Payload Manager | The name of the file must not contain `+`. Use the name from the release. |
+| The page does not open | The phone or computer must be in the same network. Take the exact address from the notification. |
+| A torrent is not accepted | Add a download folder on the settings page. |
+| Speed is 0 | Open **☰ → Preferences → Network**, turn on **uTP** and restart the torrent. |
+| The speed is low | Run **Speed test**: once without downloads, and once during a download. |
 
-Still stuck? Open an [issue](https://github.com/gorodtsovandrey-arch/Transmission-PS5/issues) and attach the report: on the settings page open **Diagnostics** and press **Prepare report** (on a computer it downloads a file; in the PS5 browser it is saved as `/data/Transmission/report.txt`). Look through it before you send it: it has paths and the names of your torrents. If the page does not open, send the file `/data/Transmission/logs/shim.log`.
+Still stuck? Open an [issue](../../issues) and attach the report: settings page → **Diagnostics** → **Prepare report**. Look through it first: it contains paths and names of torrents.
 
-## 🌍 Languages
-
-The settings page is written in English, and Russian is built in. To add **your** language: copy `locales/en.strings` to
-`/data/Transmission/locales/<name>.strings` on the console, translate the values (keep the keys on the left), then choose the language
-on the settings page. The format of the file is described at the top of `locales/en.strings`.
-
-## 🛠 Build it yourself
+## Build
 
 ```sh
 ./build.sh
 ```
 
-That is all: the script downloads what it needs into `.deps/` (the PS5 SDK, zlib, libevent, OpenSSL, curl, Transmission), builds
-everything, checks the imports of the result and writes **`build/Transmission-<version>.elf`** (about 17 MB). Every download is
-pinned to an exact version and verified with a SHA-256; nothing newer is ever picked up silently. The first build takes from several
-minutes to half an hour depending on the machine, later ones are much faster.
+The script downloads the SDK and the libraries (every file is checked by SHA-256), builds everything and writes `build/ps5torent-<version>.elf`.
 
 | System | Needs |
 |---|---|
-| **macOS** (verified on Apple Silicon) | [Homebrew](https://brew.sh) (the script installs `llvm@18`, `cmake` and `perl` with it; `./build.sh --no-brew` skips that), `curl`, `tar`, `make`, `patch` (all part of the system) |
-| **Linux** (Ubuntu 24.04 is what it is checked on) | `clang-18 lld-18 llvm-18-dev cmake make patch perl curl xz-utils unzip` and `build-essential` |
-| **Windows** | use [WSL2](https://learn.microsoft.com/windows/wsl/install) with Ubuntu and follow the Linux line; building natively is not supported |
+| Ubuntu 24.04 | `clang-18 lld-18 llvm-18-dev cmake make patch perl curl xz-utils unzip build-essential` |
+| macOS | [Homebrew](https://brew.sh); the script installs the rest |
+| Windows | [WSL2](https://learn.microsoft.com/windows/wsl/install) with Ubuntu |
 
-Verified on Ubuntu 24.04 (x86_64) and Apple Silicon macOS (`arm64` host, cross-compiling `x86_64-sie-ps5` with Homebrew `llvm@18`).
-`scripts/deps.sh` automatically fetches `ps5-payload-sdk` `v0.50`, compiles the `crt/` runtime from pinned commit [`dfcd88c`](https://github.com/ps5-payload-dev/sdk/commit/dfcd88c5b30c6afd60a8ee771e46fef23e6a6aa0) (for 14.00–14.42 support), and verifies all downloads against SHA-256 checksums.
+## For developers
 
-Everything the payload stores is in `/data/Transmission/` (`config.cfg`, `logs/`, the state of Transmission).
+- [`CLAUDE.md`](CLAUDE.md): architecture, rules and findings
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): how to propose a change
+- [`docs/payload-safety-notes.md`](docs/payload-safety-notes.md): read before changing work with files, network or devices
+- [`docs/releasing.md`](docs/releasing.md): how to make a release
+- [`CHANGELOG.md`](CHANGELOG.md): history of versions
 
-## 🧪 Tests
+## License and credits
 
-The tests start the real daemon and manager and emulate disks with `tmpfs`, so they need **Linux with root** and write to `/data`,
-`/mnt` and `/user`: use a virtual machine made for this, not your everyday computer.
+**ps5torent+** is made by **look198314** and is distributed under [GPL-3.0-or-later](LICENSE). It is based on the work of others:
 
-```sh
-sudo tests/setup-env.sh --install-chrome      # once: folders, a network address for the swarm tests, Node modules, Chromium
-tests/check-env.sh                            # checks the machine
-./build.sh                                    # the tests use the web files and icons it generates
-tests/build/build-test-binaries.sh            # the daemon and the manager built for this machine (repeat after changes in src/)
-sudo scripts/test.sh smoke                    # a quick check; `full` runs all Python suites (about half an hour)
-sudo scripts/test.sh pages                    # the page tests (jsdom and Chrome); `scripts/test.sh list` shows the areas
-```
+- [Transmission](https://github.com/transmission/transmission): the torrent engine and the web interface
+- [freefelt/Transmission-PS5](https://github.com/freefelt/Transmission-PS5): the original PS5 port
+- [gorodtsovandrey-arch/Transmission-PS5](https://github.com/gorodtsovandrey-arch/Transmission-PS5): support for PS5 14.00–14.42
+- [ps5-payload-dev/sdk](https://github.com/ps5-payload-dev/sdk): the SDK for PS5
 
-## 🗂 Repository layout
-
-| Folder | What it is |
-|---|---|
-| `src/` | our own sources of the payload: `manager/` (the manager, C and C++), `daemon/` (the daemon wrapper, C), `common/` (code shared by both), `icon-helper/`, `asm/` |
-| `patches/` | everything that changes or extends Transmission: `transmission/` (our behaviour changes), `ps5/` (only to make it build and run on the PS5), `web-client/` (changes to the Transmission web interface: a script that patches its files plus the JS and CSS files it adds) |
-| `locales/` | translation tables (`en.strings`, `ru.strings`) |
-| `resources/` | icons |
-| `scripts/` | the build steps called by `build.sh`, the import check, `test.sh` |
-| `tools/` | developer tools for the translation tables (Node) |
-| `tests/` | the tests |
-| `docs/` | documentation |
-| `VERSION` | the version of the payload (it becomes the name of the file and is shown on the settings page) |
-
-How the pieces fit together: `build.sh` runs `scripts/deps.sh` (SDK and libraries), then `scripts/build-elf.sh` (unpacks Transmission,
-applies `patches/`, builds the daemon and the manager, embeds the daemon and the icon helper in the manager) and
-`scripts/check-imports.sh` (the PS5 loader crashes on an import it does not know, so the result is compared with
-`scripts/allowed-imports.txt`).
-
-## 🤝 Contributing
-
-Issues and pull requests are welcome. Please keep a change small and focused, and say on which firmware (and with which disks) you tried it:
-the tests run on a Linux host, not on a console, and a change that was not tried on a console should say so.
-
-- **Read [`CLAUDE.md`](CLAUDE.md).** It is the long-term memory of the project: the architecture, the rules (for example, the PS5 loader
-  crashes on an unknown import, so `./build.sh` runs an import check), the findings from real consoles, the traps, what was tried and
-  postponed (for example, the context menu on the Square button), and the open questions. It is written for coding agents as much as for
-  people. Also read [`docs/payload-safety-notes.md`](docs/payload-safety-notes.md) before you touch files, the network, processes or devices:
-  a payload has no sandbox, and the main aim of this project is to minimize the risk of harm to the console.
-- Changes to Transmission itself are patches (see [`patches/README.md`](patches/README.md)); the logic goes into `src/`.
-- New text on the settings page goes into `locales/en.strings` and `locales/ru.strings` (see [Languages](#-languages)); a new language is a plain text file.
-- Comments, commit messages and documentation are in English.
-- Run the checks that match your change (see [Tests](#-tests)); please do not run the tests on your everyday machine.
-
-**Working with a coding agent.** If you use an AI agent (Claude Code or another one that reads `CLAUDE.md`), start it in the root of the
-repository with a prompt like this:
-
-> Read `CLAUDE.md` and `docs/payload-safety-notes.md` completely, then `README.md` and `patches/README.md`. Do not change anything yet.
-> Tell me in a few sentences how the project is built and tested and what the rules of this repository are. After that I will describe the
-> change I want. Discuss the plan with me before editing, keep the change small, build with `./build.sh` (it must report no extra
-> imports), and tell me exactly what you verified and what you could not (you cannot try anything on a console). Do not add new
-> dependencies, file or network access, or system calls without asking.
-
-## 📜 License and credits
-
-This fork is based on [freefelt/Transmission-PS5](https://github.com/freefelt/Transmission-PS5) and is licensed under the **GPL-3.0-or-later**, like Transmission, which it builds on. Transmission, the PS5 payload SDK
-([ps5-payload-dev/sdk](https://github.com/ps5-payload-dev/sdk)), the icon sets (Lucide, MingCute, Fluent) and the other
-components keep their own licenses; they are listed in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md), on the settings page
-("Credits and licenses") and in `patches/web-client/icons/README.md`. The original Transmission icon is by Zabriskije.
+Licenses of all the components: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

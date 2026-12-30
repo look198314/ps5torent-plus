@@ -1,0 +1,8 @@
+name: Idea / Идея / Ідея
+description: Suggest an improvement / Предложить улучшение / Запропонувати покращення
+body:
+  - type: textarea
+    attributes:
+      label: What to add or change / Что добавить или изменить / Що додати або змінити
+    validations:
+      required: true

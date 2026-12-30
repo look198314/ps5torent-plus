@@ -28,6 +28,36 @@ typedef struct {
 static iow_slot_t iow_slots[IOW_SLOTS];
 static char (*iow_fdpath)[IOW_PATH];
 
+/* What the daemon was busy with (the speed page of the manager shows it): bytes and microseconds of the disk calls. */
+static volatile long long iow_wbytes, iow_wus, iow_rbytes, iow_rus;
+
+static long long iow_clock_us(clockid_t id)
+{
+    struct timespec ts;
+    if (clock_gettime(id, &ts) != 0)
+        return 0;
+    return (long long)ts.tv_sec * 1000000LL + ts.tv_nsec / 1000LL;
+}
+
+/* Every 10 s while something is downloaded: PERF_FILE. The disk calls stop the only network thread, so their share is lost for the network. */
+static void iow_perf_tick(void)
+{
+    static long long t0, cpu0, wb0, wu0, rb0, ru0;
+    long long t = iow_clock_us(CLOCK_MONOTONIC), cpu, wb, wu, rb, ru;
+    char line[300];
+    if (t0 != 0 && t - t0 < 10000000LL)
+        return;
+    cpu = iow_clock_us(CLOCK_PROCESS_CPUTIME_ID);
+    wb = iow_wbytes; wu = iow_wus; rb = iow_rbytes; ru = iow_rus;
+    if (t0 != 0 && wb - wb0 > 1000000LL) {
+        double s = (double)(t - t0);
+        int n = snprintf(line, sizeof(line), "{\"time\":%lld,\"write_mbs\":%.1f,\"write_pct\":%.0f,\"read_mbs\":%.1f,\"read_pct\":%.0f,\"cpu_pct\":%.0f}",
+            (long long)time(NULL), (double)(wb - wb0) / s, (double)(wu - wu0) * 100.0 / s, (double)(rb - rb0) / s, (double)(ru - ru0) * 100.0 / s, (double)(cpu - cpu0) * 100.0 / s);
+        write_file_atomic(PERF_FILE, line, (size_t)n);
+    }
+    t0 = t; cpu0 = cpu; wb0 = wb; wu0 = wu; rb0 = rb; ru0 = ru;
+}
+
 static long long iow_now_ms(void)
 {
     struct timespec ts;
@@ -94,6 +124,7 @@ static void *iow_thread(void *unused)
     (void)unused;
     for (;;) {
         sleep(1);
+        iow_perf_tick();
         long long now = iow_now_ms();
         for (int i = 0; i < IOW_SLOTS; i++) {
             iow_slot_t *sl = &iow_slots[i];
@@ -184,7 +215,11 @@ ssize_t __wrap_pwrite(int fd, const void *buf, size_t n, off_t off)
     if (fd >= 0 && fd < IOW_FDS && iow_fdpath != NULL)
         iow_test_delay(iow_fdpath[fd]);
 #endif
+    long long began = iow_clock_us(CLOCK_MONOTONIC);
     ssize_t r = __real_pwrite(fd, buf, n, off);
+    __sync_fetch_and_add(&iow_wus, iow_clock_us(CLOCK_MONOTONIC) - began);
+    if (r > 0)
+        __sync_fetch_and_add(&iow_wbytes, (long long)r);
     iow_end(sl);
     return r;
 }
@@ -192,7 +227,11 @@ ssize_t __wrap_pwrite(int fd, const void *buf, size_t n, off_t off)
 ssize_t __wrap_pread(int fd, void *buf, size_t n, off_t off)
 {
     iow_slot_t *sl = iow_begin(IOW_OP_PREAD, fd, (long long)off, (long long)n, NULL);
+    long long began = iow_clock_us(CLOCK_MONOTONIC);
     ssize_t r = __real_pread(fd, buf, n, off);
+    __sync_fetch_and_add(&iow_rus, iow_clock_us(CLOCK_MONOTONIC) - began);
+    if (r > 0)
+        __sync_fetch_and_add(&iow_rbytes, (long long)r);
     iow_end(sl);
     return r;
 }

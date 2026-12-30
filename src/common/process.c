@@ -7,6 +7,18 @@
 
 /* ---------- process name and restart ---------- */
 
+/* The name the same process had before 0.5.4, or NULL */
+static const char *old_name_of(const char *name)
+{
+    if (strcmp(name, MANAGER_PROC_NAME) == 0)
+        return "Transmission.elf";
+    if (strcmp(name, DAEMON_PROC_NAME) == 0)
+        return "transmission_d.elf";
+    if (strcmp(name, ICON_PROC_NAME) == 0)
+        return "transmission_i.elf";
+    return NULL;
+}
+
 #if !defined(__linux__)
 /* "Active Processes" in Payload Manager shows ki_comm. The ELF loader gets
  * only the bytes of the file and names unnamed payloads "payload.elf", so
@@ -19,7 +31,7 @@ void set_process_name(void)
 /* PID of the process with the given name (not our own) or -1. As in Payload Manager, the loop over entries
  * stops only when ki_structsize == 0 (or if the entry is too short to
  * contain the name): the entry size in the PS5 kernel does not have to match the sizeof from the SDK headers. */
-pid_t find_process_by_name(const char *name)
+static pid_t find_process_exact(const char *name)
 {
     int mib[4] = {CTL_KERN, KERN_PROC, KERN_PROC_PROC, 0};
     size_t size = 0;
@@ -60,7 +72,7 @@ void set_process_name(void)
     prctl(PR_SET_NAME, PROC_NAME, 0, 0, 0);
 }
 
-pid_t find_process_by_name(const char *name)
+static pid_t find_process_exact(const char *name)
 {
     DIR *d = opendir("/proc");
     if (!d)
@@ -91,6 +103,14 @@ pid_t find_process_by_name(const char *name)
     return found;
 }
 #endif
+
+/* PID, 0 = there is none, -1 = the process list could not be read */
+pid_t find_process_by_name(const char *name)
+{
+    const char *old = old_name_of(name);
+    pid_t pid = find_process_exact(name);
+    return pid == 0 && old != NULL ? find_process_exact(old) : pid;
+}
 
 /* Another instance of Transmission (with our process name) */
 pid_t find_other_instance(void)

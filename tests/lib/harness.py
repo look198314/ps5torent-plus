@@ -17,8 +17,8 @@ def pids(comm):
                 if open(f"/proc/{d}/comm").read().strip() == comm and open(f"/proc/{d}/stat").read().split(") ")[1][0] != "Z": out.append(int(d))
             except Exception: pass
     return out
-daemon_pids = lambda: pids("transmission_d.")
-mgr_pids = lambda: pids("Transmission.el")
+daemon_pids = lambda: pids("ps5torent+_d.el")
+mgr_pids = lambda: pids("ps5torent+.elf")
 class Loader:                                     # the console's "ELF loader": takes bytes on 9021 and executes them
     def __init__(self):
         self.count = 0; self.icon_count = 0; self.seq = 0; self.sizes = []; self.mode = "run"; os.makedirs("/tmp/ldr", exist_ok=True)
@@ -87,7 +87,7 @@ def add_torrent(name, paused):
 def torrents():
     return {t["name"]: t["status"] for t in rpc("torrent-get", fields=["name", "status"])["arguments"]["torrents"]}
 def kill_all():
-    for comm in ("Transmission.el", "transmission_d."):
+    for comm in ("ps5torent+.elf", "ps5torent+_d.el"):
         subprocess.run(["pkill", "-9", "-x", comm], stderr=subprocess.DEVNULL)
     time.sleep(1.5)
 AUTO_FOLDER = True   # after the download folders guard a torrent cannot be added without a folder in the list: by default a clean installation has one folder /data/torrents (the host's internal disk)

@@ -77,7 +77,7 @@ inline constexpr char const* IconSceSys = "/user/app/TRNS00001/sce_sys";
 inline constexpr char const* IconParam = "/user/app/TRNS00001/sce_sys/param.json";
 inline constexpr char const* IconFile = "/user/app/TRNS00001/sce_sys/icon0.png";
 inline constexpr char const* IconHelperFile = "/data/Transmission/icon/transmission_i.elf"; // helper (built into the manager)
-inline constexpr char const* IconHelperName = "transmission_i.elf";
+inline constexpr char const* IconHelperName = "ps5torent+_i.elf";
 inline constexpr char const* IconRequestFile = "/data/Transmission/icon/request";
 inline constexpr char const* IconResultFile = "/data/Transmission/icon/result";
 inline constexpr char const* IconRegisteredFile = "/data/Transmission/icon/registered"; // exists only after a successful registration; inside, the param.json it was registered with
@@ -165,10 +165,13 @@ struct Request
     std::string method;
     std::string path;
     std::string content_type;
+    std::string host; // Host header
+    std::string origin; // Origin header: set by browsers on requests from another page
     std::string body;
 };
 
 bool read_request(int fd, Request& req);
+extern std::string tl_cors; // CORS header lines of the response being sent (ps5-menu)
 void send_response(int fd, int code, char const* status, char const* content_type, std::string const& body, char const* extra_headers = ""); // extra_headers: complete lines ending in \r\n
 void send_json(int fd, int code, char const* status, std::string const& json);
 std::string state_json();
@@ -183,6 +186,12 @@ std::string report_text(); // report.cc: everything for the author in one text
 void handle_report_download(int fd);
 void handle_report_save(int fd, Request const& req);
 void handle_daemon(int fd, Request const& req);
+void handle_files(int fd, Request const& req); // files.cc: the file manager
+std::string files_page();
+bool files_job_running();
+std::string speed_page(); // speed.cc: the speed test
+std::string speed_json();
+bool speed_start();
 struct LangData
 {
     std::string name; // value of the first LanguageName entry
@@ -199,6 +208,7 @@ struct LangResolved
     std::string fallback; // not empty: the saved language turned out to be unavailable (its value)
     std::string reason; // error code
 };
+LangResolved lang_resolve();
 
 std::string build_settings_page(char const* source);
 struct FsInfo

@@ -19,7 +19,7 @@ static void stop_other_instances(void)
             return;
 
         shim_log("found a running instance (pid %d): SIGTERM", (int)other);
-        NOTIFY_STARTUP("Transmission is already running: restarting it (pid %d)", (int)other);
+        NOTIFY_STARTUP("ps5torent+ is already running: restarting it (pid %d)", (int)other);
         if (kill(other, SIGTERM) != 0)
             shim_log("kill(SIGTERM) failed: errno %d", errno);
 
@@ -34,7 +34,7 @@ static void stop_other_instances(void)
                 sleep(1);
             if (find_other_instance() == other) {
                 shim_log("pid %d is still there after SIGKILL", (int)other);
-                notify_system("Transmission: cannot stop the old instance (pid %d). Stop it in Payload Manager > Active Processes.",
+                notify_system("ps5torent+: cannot stop the old instance (pid %d). Stop it in Payload Manager > Active Processes.",
                        (int)other);
                 return;
             }
@@ -69,7 +69,7 @@ int main(void)
     }
 
     if (ensure_dir(LOGS_DIR) != 0 || ensure_dir(DAEMON_DIR) != 0)
-        notify_system("Transmission: cannot create %s or %s (errno %d)", LOGS_DIR, DAEMON_DIR, errno);
+        notify_system("ps5torent+: cannot create %s or %s (errno %d)", LOGS_DIR, DAEMON_DIR, errno);
     shim_fd = open(SHIM_LOG, O_WRONLY | O_CREAT | O_APPEND, 0644);
     shim_log("==== Transmission manager " SHIM_VERSION " (built " __DATE__ " " __TIME__ ", SDK " PS5TM_SDK_VERSION ") pid=%d ====", (int)getpid());
     install_diagnostics();
@@ -84,14 +84,14 @@ int main(void)
     int lock = open(BASE_DIR "/instance.lock", O_WRONLY | O_CREAT, 0600);
     if (lock < 0 || flock(lock, LOCK_EX | LOCK_NB) != 0) {
         shim_log("instance lock is held by a process I cannot identify");
-        notify_system("Transmission seems to be running already. Stop it in Payload Manager > Active Processes and run again.");
+        notify_system("ps5torent+ seems to be running already. Stop it in Payload Manager > Active Processes and run again.");
         return 0;
     }
 
     int blob = prepare_daemon_file();
     if (blob < 0) {
         shim_log("cannot write %s (errno %d)", DAEMON_PATH, errno);
-        notify_system("Transmission: cannot write %s (errno %d)", DAEMON_PATH, errno);
+        notify_system("ps5torent+: cannot write %s (errno %d)", DAEMON_PATH, errno);
     } else {
         shim_log("daemon file: %s (%zu bytes)", blob ? "written" : "up to date", (size_t)(ps5tm_daemon_elf_end - ps5tm_daemon_elf));
         release_embedded_daemon();
@@ -108,7 +108,7 @@ int main(void)
     pthread_t monitor;
     pthread_t ui;
     if (pthread_attr_init(&attr) != 0 || pthread_attr_setstacksize(&attr, WORKER_STACK) != 0) {
-        notify_system("Transmission: cannot start the manager threads");
+        notify_system("ps5torent+: cannot start the manager threads");
         return 1;
     }
     if (__real_pthread_create(&monitor, &attr, ps5tm_monitor_thread, NULL) != 0)

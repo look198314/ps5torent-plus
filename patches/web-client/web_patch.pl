@@ -84,6 +84,10 @@ spit("$dst/ps5-picker.js", slurp("$page/ps5-picker.js"));
 spit("$dst/ps5-picker.css", slurp("$page/ps5-picker.css"));
 spit("$dst/ps5-files.js", slurp("$wcdir/js/ps5-files.js"));
 
+# --- side menu ---
+spit("$dst/ps5-menu.js", slurp("$wcdir/js/ps5-menu.js"));
+spit("$dst/ps5-menu.css", slurp("$wcdir/css/ps5-menu.css"));
+
 # --- index.html: include the polyfills before the application ---
 # --- interface translation: the ps5-lang.js dictionary (the manager writes it for the selected language) and the ps5-i18n.js translator ---
 spit("$dst/ps5-lang.js", "window.PS5_I18N=null;\n");   # empty stub: the manager replaces it at start and on a language change
@@ -159,6 +163,8 @@ $n_acc == 1 or die "web_patch: no 'accept' condition in transmission-app.js ($n_
         [ '`Error renaming "${r}"`', 'ps5t(\'Error renaming "{1}"\',[r])' ],
         [ '`(${U} up, ${J} down)`', 'ps5t("({1} up, {2} down)",[U,J])' ],
         [ '`Blocklist has <span class="blocklist-size-number">${o}</span> rules`', 'ps5t("Blocklist has {1} rules",[\'<span class="blocklist-size-number">\'+o+"</span>"])' ],
+        [ 'this._element=e.createRow(r);', 'this._element=e.createRow(r),this._element.dataset.tid=r.getId();' ],
+        [ '?"Trash":', '?ps5t("Delete"):' ],
         [ '`Remove ${i.getName()} and delete data?`', 'ps5t("Remove {1} and delete data?",[i.getName()])' ],
         [ '`Remove ${o.length} transfers and delete data?`', 'ps5t("Remove {1} transfers and delete data?",[o.length])' ],
         [ '`Remove ${i.getName()}?`', 'ps5t("Remove {1}?",[i.getName()])' ],
@@ -419,6 +425,10 @@ $n_acc == 1 or die "web_patch: no 'accept' condition in transmission-app.js ($n_
     print "i18n: not found in the client as plain text (" . scalar(@missing) . "): " . join(" | ", @missing) . "\n" if @missing;
 }
 # ---- end of the translation block ----
+# --- a menu that is already closed must not swallow clicks: its "outside click" listener can stay (the side menu opens the dialogs
+# through the overflow menu), and then no checkbox or tab of the dialog reacts
+my $n_out = ($appjs =~ s{(\w)\.contains\((\w)\.target\)\|\|\(this\.dispatchEvent\(new MouseEvent}{$1.contains($2.target)||!$1.isConnected||(this.dispatchEvent(new MouseEvent}g);
+$n_out == 1 or die "web_patch: no outside-click listener in transmission-app.js ($n_out)\n";
 spit("$dst/transmission-app.js", $appjs);
 my $html = slurp("$dst/index.html");
 $html =~ s{(<script\b[^>]*\bsrc="(?:\./)?transmission-app\.js")}{<script src="ps5-lang.js"></script>\n    <script src="ps5-i18n.js"></script>\n    <script src="ps5-compat.js"></script>\n    $1} or die "index.html does not include transmission-app.js\n";
@@ -428,6 +438,10 @@ $html =~ s{(<script type="text/javascript" src="\./transmission-app\.js"></scrip
 $html =~ s{(<script src="ps5-panel\.js"></script>)}{<script src="ps5-picker.js"></script>\n    <script src="ps5-files.js"></script>\n    $1} or die "index.html does not include the panel script\n";
 $html =~ s{(<link href="\./transmission-app\.css" rel="stylesheet" />)}{$1\n    <link href="./ps5-theme.css" rel="stylesheet" />\n    <link href="./ps5-icons.css" rel="stylesheet" />} or die "index.html does not include the css\n";
 $html =~ s{(<link href="\./ps5-icons\.css" rel="stylesheet" />)}{$1\n    <link href="./ps5-picker.css" rel="stylesheet" />} or die "index.html does not include the icons css\n";
+$html =~ s{(<script src="ps5-panel\.js"></script>)}{$1\n    <script src="ps5-menu.js"></script>} or die "index.html does not include the panel script\n";
+$html =~ s{(<link href="\./ps5-picker\.css" rel="stylesheet" />)}{$1\n    <link href="./ps5-menu.css" rel="stylesheet" />} or die "index.html does not include the picker css\n";
+# a hidden toolbar button for the side menu: the application binds button[data-action] itself (click, enabled state)
+$html =~ s{(<div class="toolbar-separator"></div>)}{<button hidden data-action="trash-selected-torrents" id="ps5-trash" tabindex="-1"></button>\n        $1} or die "index.html has no toolbar separator\n";
 # 3) index.html: texts and attributes get data-i18n (ps5-i18n.js translates them when the page loads)
 {
     my @text = ('Drag your torrent files here to add them to Transmission.', 'Inspector', 'Delete', 'Open', 'Show', 'Start', 'Stop', 'Transmission Web Interface');
@@ -445,5 +459,6 @@ $html =~ s{(<link href="\./ps5-icons\.css" rel="stylesheet" />)}{$1\n    <link h
         die "i18n: no attribute with this text in index.html: $t\n" unless $done;
     }
 }
+$html =~ s{<title[^>]*>[^<]*</title>}{<title>ps5torent+</title>} or die "index.html has no title\n";
 spit("$dst/index.html", $html);
 print "web_patch: ok (" . length($light) . " bytes of the default theme)\n";

@@ -50,9 +50,8 @@ The Transmission web interface that the daemon serves is Transmission's own (GPL
 
 The icon sets were taken through [Iconify](https://iconify.design).
 
-The icon of the application (the Transmission icon on the "Media" tab and the favicons) is the original Transmission icon
-by [Zabriskije](https://github.com/Zabriskije) ([discussion](https://github.com/transmission/transmission/discussions/5479)),
-used with attribution; the terms of that artwork are its author's.
+The icon of the application (on the "Media" tab and the favicons) was supplied by look198314. Builds before 0.5.5 used the
+Transmission icon by [Zabriskije](https://github.com/Zabriskije) ([discussion](https://github.com/transmission/transmission/discussions/5479)).
 
 ## Acknowledgements
 

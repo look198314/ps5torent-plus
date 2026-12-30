@@ -30,7 +30,7 @@ run_suites() {   # relative suite paths...; returns 1 if any suite failed (a fai
     : > "$res"; : > "$tim"
     for t in "$@"; do
         local name; name="$(basename "$t" .py)"
-        pkill -9 -x Transmission.el 2>/dev/null; pkill -9 -x transmission_d. 2>/dev/null; sleep 1
+        pkill -9 -x 'ps5torent\+.elf' 2>/dev/null; pkill -9 -x 'ps5torent\+_d.el' 2>/dev/null; sleep 1
         rm -rf /user/app /tmp/ps5tm_icon_* /tmp/ps5_usb1; mkdir -p /user/app
         local t0 t1 rc; t0=$(date +%s)
         timeout 600 python3 -u "$SUITES/$t" > "/tmp/ps5tm-test-$name.out" 2>&1; rc=$?

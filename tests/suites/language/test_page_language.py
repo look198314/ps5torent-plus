@@ -29,7 +29,7 @@ try:
     p = page()
     check("FIRST START without a saved language: the page is English (the console language is treated as not Russian), lang=en, no Russian page text left", 'lang="en"' in p and "Download folders" in p and "Папки загрузок" not in p, None)
     check("the console language is unknown (no helper): the page is English for this time and nothing is stored in config.cfg", "language=" not in cfg(), cfg()[-200:])
-    check("the list has the two built-in languages (Русский, English) and no tokens are left in the page", "['ru','Русский'],['en','English']" in p and "@@" not in p, None)
+    check("the list has the two built-in languages (Русский, English) and no tokens are left in the page", "['ru','Русский'],['uk','Українська'],['en','English']" in p and "@@" not in p, None)
     check("the language field has the bilingual group heading and name", "Language / Язык" in p, None)
     check("the English page is the source text of the page: it is served as it is, nothing is translated", re.search(r"language en: \d+ fragments translated", shim()) is None, [l for l in shim().split("\n") if "language en" in l][-1:])
     c, t = setlang("ru")

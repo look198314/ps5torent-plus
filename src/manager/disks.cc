@@ -251,7 +251,7 @@ std::string holders_json(std::vector<std::string> const& mounts)
                 continue;
             }
             std::string const& name = f[1];
-            bool const ours = name.compare(0, 12, "Transmission") == 0 || name.compare(0, 12, "transmission") == 0 || std::atoi(f[0].c_str()) == static_cast<int>(getpid());
+            bool const ours = name.compare(0, 12, "Transmission") == 0 || name.compare(0, 12, "transmission") == 0 || name.compare(0, 10, "ps5torent+") == 0 || std::atoi(f[0].c_str()) == static_cast<int>(getpid());
             bool const system = name.compare(0, 3, "Sce") == 0 || name.compare(0, 3, "sce") == 0 || name == "shellcore" || name == "SceShellCore";
             out += std::string{ first ? "" : "," } + "{\"pid\":" + f[0] + ",\"name\":" + jstr(name) + ",\"kind\":\"" + (ours ? "ours" : system ? "system" : "app") + "\",\"count\":" + f[2] +
                    ",\"sample\":" + jstr(f[3]) + "}";

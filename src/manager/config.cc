@@ -144,7 +144,7 @@ static std::string config_text(Ps5tmConfig const& c)
     t += "\n";
     t += "# The \"Transmission\" icon on the Media tab: yes = install at start (if it is missing or the settings page port changed),\n";
     t += "# no = leave alone. Install and remove: buttons on the settings page. The registration in the system is\n";
-    t += "# done by a separate short process transmission_i.elf, so that a possible hang does not touch the manager.\n";
+    t += "# done by a separate short process ps5torent+_i.elf, so that a possible hang does not touch the manager.\n";
     t += std::string{ "install_icon=" } + yn(c.install_icon) + "\n";
     t += "\n";
     t += "# ---------------- Rest mode ----------------\n";
@@ -370,7 +370,7 @@ static std::string set_by_name(std::string const& key, std::string const& value)
     }
     if (key == "language")
     {
-        bool ok = value.empty() || value == "ru" || value == "en";
+        bool ok = value.empty() || value == "ru" || value == "uk" || value == "en";
         if (!ok && value.compare(0, 5, "file:") == 0 && value.size() > 5 && value.size() <= 69)
         {
             ok = true;

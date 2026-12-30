@@ -60,16 +60,21 @@
 #define SSD_ROOT "/mnt/ext1"
 #define SSD_DOWNLOAD_DIR SSD_ROOT "/torrents"
 #define INTERNAL_DOWNLOAD_DIR "/data/torrents"
+#define PERF_FILE DAEMON_DIR "/perf.json"
 #define CA_FILE DAEMON_DIR "/cacert.pem"
 #define WEB_DIR DAEMON_DIR "/web"
 #define LOG_FILE LOGS_DIR "/transmission.log"
+/* Names in "Active Processes" (at most 19 characters; Payload Manager lists only names that end in .elf).
+ * find_process_by_name() also finds the names used before 0.5.4, so that a new version still replaces a running old one. */
+#define MANAGER_PROC_NAME "ps5torent+.elf"
+#define DAEMON_PROC_NAME "ps5torent+_d.elf"
+#define ICON_PROC_NAME "ps5torent+_i.elf"
 #if defined(PS5TM_DAEMON)
 #define SHIM_LOG LOGS_DIR "/daemon.log"
-#define PROC_NAME "transmission_d.elf"
+#define PROC_NAME DAEMON_PROC_NAME
 #else
 #define SHIM_LOG LOGS_DIR "/shim.log"
-#define PROC_NAME "Transmission.elf"
-#define DAEMON_PROC_NAME "transmission_d.elf"
+#define PROC_NAME MANAGER_PROC_NAME
 #define DAEMON_PATH DAEMON_DIR "/transmission_d.elf"
 #define ICON_DIR BASE_DIR "/icon"
 #define ICON_HELPER_PATH ICON_DIR "/transmission_i.elf"

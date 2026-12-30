@@ -1,6 +1,6 @@
 # Transmission for PS5: project notes for coding agents and contributors
 
-Transmission 4.1.4 as a PS5 homebrew payload. One file, `build/Transmission-<version>.elf` (the **manager**), carries the **daemon**
+Transmission 4.1.4 as a PS5 homebrew payload. One file, `build/ps5torent-<version>.elf` (the **manager**), carries the **daemon**
 (`transmission_d.elf`) and a short-lived **icon helper** (`transmission_i.elf`). This file is the long-term memory of the project: the
 decisions, the findings from real consoles, the traps. It is written for an AI coding agent that starts without any context (and for
 humans). Read it before you change anything.
@@ -22,14 +22,14 @@ The maintainer (Alexander) tests on a real console (firmware 11.20) and works in
 1. **Discuss before you change.** For anything bigger than a small fix, say what you intend to do and wait for agreement. Answer a
    question first; if the answer implies a change, propose it instead of doing it.
 2. **After a code change: build and check imports** (`./build.sh`; a few minutes, much less with a warm `.deps/`). A Markdown-only change (`*.md`, `CHANGELOG.md`) needs no build or tests; build when the code or the generated page changes, or when the maintainer asks. The PS5 loader crashes on an import it
-   does not know; `scripts/check-imports.sh` (run by `build.sh`) must print "no extra imports" for `Transmission-*.elf` and
+   does not know; `scripts/check-imports.sh` (run by `build.sh`) must print "no extra imports" for `ps5torent-*.elf` and
    `transmission_d.elf`. Never use a libc or SDK function that you have not run through the check (`isalnum` was caught once and replaced by explicit
    ranges). The check is the authority: if it passes, the loader will accept the file; if it reports an import, remove the call.
 3. **Tests are slow** (about 30 minutes for all suites, about 12 more for the page tests) because they are real: real daemon, real
    timers. Run the tests that match your change (`scripts/test.sh <area>` / `pages <segment>`), and the full set once before a release.
    Do not run them after every edit unless the maintainer asks.
 4. **Never claim something works on the console unless it was tried there.** Say exactly what was verified on the Linux host and what was not.
-5. **Test builds between releases** are made with `PS5TM_DEBUG=N ./build.sh` (N counts the builds handed to the maintainer): the page and `shim.log` then say "<VERSION> debug N" (for example "0.4 debug 2") while the file stays `Transmission-<VERSION>.elf`, so two builds of one version can be told apart. Never in a release.
+5. **Test builds between releases** are made with `PS5TM_DEBUG=N ./build.sh` (N counts the builds handed to the maintainer): the page and `shim.log` then say "<VERSION> debug N" (for example "0.4 debug 2") while the file stays `ps5torent-<VERSION>.elf`, so two builds of one version can be told apart. Never in a release.
 6. **Raise the version** (`VERSION`, `0.N`: raise the second number, to any larger one, there is no third number) after a change that goes to a console, **but only if the current version is already tagged (released)**: check with `git tag --list "$(cat VERSION)"`. If that tag does not exist yet, the version is still open: keep `VERSION` and add the change to its `CHANGELOG.md` section (a second section for the next number would skip an unreleased version). The first public release, `0.1`, was published on 2026-10-30; releases are made by a tag (`docs/releasing.md`).
 7. **New functionality comes with tests.** A test must fail if the feature is broken; measure the real behaviour first, do not guess.
 8. **Reports are short.** Do not list individual tests: "all tests passed", or a short statement of what failed and why.
@@ -42,7 +42,7 @@ The maintainer (Alexander) tests on a real console (firmware 11.20) and works in
 ## 2. Layout and build
 
 ```
-build.sh                 deps -> build-elf -> check-imports; result build/Transmission-<VERSION>.elf
+build.sh                 deps -> build-elf -> check-imports; result build/ps5torent-<VERSION>.elf
 VERSION                  0.N; becomes -DSHIM_VERSION and the name of the ELF
 scripts/                 deps.sh (SDK + libraries), build-elf.sh, check-imports.sh, allowed-imports.txt, test.sh
 src/common/              code shared by daemon and manager (log, crash diagnostics, process, volume info, files); compiled twice, once per role;
@@ -79,7 +79,7 @@ tests/                   see section 9
 
 ## 3. Architecture
 
-**Processes.** The manager (`Transmission-<ver>.elf`, sent to the loader on port 9021) serves the **settings page** on port 9092 (the first
+**Processes.** The manager (`ps5torent-<ver>.elf`, sent to the loader on port 9021) serves the **settings page** on port 9092 (the first
 free port from `settings_port`), supervises the daemon, handles sleep and power, keeps the notification journal (the "bell"), and installs
 the icon. The daemon is Transmission plus our wrapper; its web interface is on port 9091 (patched, section 5). The helper registers the
 icon through `SceIpmi`/`SceAppInstUtil` and exits.
@@ -438,7 +438,7 @@ Please send the report ("Diagnostics" → "Prepare report"; it has the mount tab
 **Refactoring for open source (the version in the repository is the state after it):** stage 1 everything out of the build script into files; 2 the folder layout; 3 English as the main language of the settings
 page; 4 splitting of the big files (web client, settings page, `ui` and `notify` C++ into modules, `main.c` into common/daemon/manager); 5 tests renamed and tools rewritten in Node; 6 documentation.
 Done in stage 6: `README.md`, `LICENSE`, `THIRD_PARTY_NOTICES.md`, `patches/README.md`, this file, the safety notes translated, comments translated to English, the old history and migration notes removed from the tree.
-**CI (green since 2026-10-30: Build about 1.5 min with a warm cache, Tests about 21 min):** `.github/workflows/` `build.yml` (build + import check + translation check + lint on every push and pull request; no macOS job, by decision), `tests.yml` (smoke suites and page tests on every push/PR, all suites on request and before a release), a branch push whose commit already has a tag is skipped by Build and Tests (a `gate` job looks at `git ls-remote --tags`; the Release of that tag runs the same checks, **not yet seen working on GitHub**), `release.yml` (a tag equal to `VERSION` (no `v`: `0.1`): full tests, build, a GitHub release with `Transmission-<version>.elf`, its `.sha256` and the notes of `CHANGELOG.md`); how: `docs/releasing.md`. `scripts/test.sh` and `tests/run_pages.py` now return a failure status. **Build and Tests skip docs-only changes** (`paths-ignore` in both: `*.md`, `**/*.md`, `docs/**`, `LICENSE`); a tag push (`release.yml`) and the `workflow_call` from Release are not affected. Lessons of the first runs (and of 0.2: the PS5 build folder of Transmission used to be the same for every version and configured once, so after a version bump a warm `.deps` silently built the OLD Transmission; it is now `.deps/build/transmission-<version>` with a check of the source path and a check that the daemon contains the sources of the pinned version, and CI restores caches by prefix, so it could have hit the same): a clang-tidy found on the runner broke the Transmission build (`-DRUN_CLANG_TIDY=OFF` now), the host test build needs libc++/OpenSSL/curl/zlib dev packages, and tests that look at the manager's once-a-second state must wait for it (a slow runner exposes such races).
+**CI (green since 2026-10-30: Build about 1.5 min with a warm cache, Tests about 21 min):** `.github/workflows/` `build.yml` (build + import check + translation check + lint on every push and pull request; no macOS job, by decision), `tests.yml` (smoke suites and page tests on every push/PR, all suites on request and before a release), a branch push whose commit already has a tag is skipped by Build and Tests (a `gate` job looks at `git ls-remote --tags`; the Release of that tag runs the same checks, **not yet seen working on GitHub**), `release.yml` (a tag equal to `VERSION` (no `v`: `0.1`): full tests, build, a GitHub release with `ps5torent-<version>.elf`, its `.sha256` and the notes of `CHANGELOG.md`); how: `docs/releasing.md`. `scripts/test.sh` and `tests/run_pages.py` now return a failure status. **Build and Tests skip docs-only changes** (`paths-ignore` in both: `*.md`, `**/*.md`, `docs/**`, `LICENSE`); a tag push (`release.yml`) and the `workflow_call` from Release are not affected. Lessons of the first runs (and of 0.2: the PS5 build folder of Transmission used to be the same for every version and configured once, so after a version bump a warm `.deps` silently built the OLD Transmission; it is now `.deps/build/transmission-<version>` with a check of the source path and a check that the daemon contains the sources of the pinned version, and CI restores caches by prefix, so it could have hit the same): a clang-tidy found on the runner broke the Transmission build (`-DRUN_CLANG_TIDY=OFF` now), the host test build needs libc++/OpenSSL/curl/zlib dev packages, and tests that look at the manager's once-a-second state must wait for it (a slow runner exposes such races).
 **Not done yet:** `docs/` pages in English (architecture, adding a patch or a language), a final full test run, and the clean git history (the maintainer will force-push when 0.1 is ready; the old transcripts must stay out of it).
 The icons are shipped as ready CSS (`patches/web-client/icons/README.md` says where they come from); regenerating them is not supported by the repository. The home-screen tile editor was a separate project (not here).
 

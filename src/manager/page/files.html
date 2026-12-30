@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="@@LANG@@"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ps5torent+ · Files</title><link rel="icon" href="/favicon.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#12161c;color:#e6e9ee;font:16px/1.45 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+main{max-width:900px;margin:0 auto;padding:18px 14px 60px}
+h1{font-size:22px;margin:0 0 12px}
+a{color:#8fb7ff}
+button{font:inherit;background:#2b64c9;color:#fff;border:0;border-radius:8px;padding:7px 12px;cursor:pointer}
+button.alt{background:#2a3340}button.bad{background:#8e2f36}button:disabled{opacity:.45;cursor:default}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+#path{color:#9aa6b5;word-break:break-all;margin:0 0 8px}
+.card{background:#1b212b;border:1px solid #2a3340;border-radius:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:9px 12px;border-top:1px solid #2a3340}
+.row:first-child{border-top:0}
+.nm{flex:1 1 220px;min-width:0;word-break:break-all;background:none;border:0;color:inherit;text-align:left;padding:0;border-radius:0}
+.sz{color:#9aa6b5;min-width:80px;text-align:right;font-size:14px}
+.row button:not(.nm){padding:5px 10px;font-size:14px}
+#job{padding:12px;margin-bottom:10px;display:none}
+#track{height:8px;background:#2a3340;border-radius:4px;overflow:hidden;margin:8px 0}
+#fill{height:100%;width:0;background:#2b64c9}
+#msg{min-height:1.4em;color:#ffb4b4}#msg.good{color:#9be29b}
+#dlg{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:16px}
+#dlg>div{background:#1b212b;border:1px solid #2a3340;border-radius:12px;padding:16px;width:100%;max-width:440px;word-break:break-word}
+#dlgIn{width:100%;font:inherit;margin-top:10px;padding:8px;border-radius:8px;border:1px solid #2a3340;background:#12161c;color:inherit}
+#dlg .bar{margin:14px 0 0;justify-content:flex-end}
+footer{margin-top:18px;color:#6f7b8a;font-size:13px}
+</style></head><body><main>
+<h1 id="title"></h1>
+<div class="bar"><a id="back" href="#"></a></div>
+<div class="bar" id="disks"></div>
+<div id="job" class="card"><div id="jobText"></div><div id="track"><div id="fill"></div></div><button id="cancel" class="alt"></button></div>
+<p id="msg" role="alert"></p>
+<p id="path"></p>
+<div class="bar"><button id="up" class="alt"></button><button id="mk" class="alt"></button><button id="reload" class="alt"></button></div>
+<div id="list" class="card"></div>
+<div id="dlg" role="dialog" aria-modal="true"><div><div id="dlgText"></div><input id="dlgIn" autocomplete="off">
+<div class="bar"><button id="dlgNo" class="alt"></button><button id="dlgOk">OK</button></div></div></div>
+<footer>ps5torent+ · look198314</footer>
+</main>
+<script>
+(function(){
+var T={
+en:{title:'File manager',back:'← Downloads',up:'Up',mk:'New folder',reload:'Refresh',empty:'The folder is empty',int:'Internal drive',unpack:'Unpack',ren:'Rename',del:'Delete',cancel:'Cancel',
+mkq:'Name of the new folder:',renq:'New name:',delq:'Delete “{0}”? This cannot be undone.',delDir:'Delete the folder “{0}” and everything in it? This cannot be undone.',
+pwq:'Password of the archive “{0}”:',extracting:'Unpacking {0}: {1}%',deleting:'Deleting {0}…',done:'Unpacked into {0}',deleted:'Deleted',more:'Only the first 2000 entries are shown',
+path:'This place is not available',nodir:'The folder cannot be read',write:'Could not complete the action',busy:'Another operation is still running',request:'Bad request',host:'Open this page by the IP address of the console',
+cancelled:'Unpacking cancelled',unsupported:'This archive cannot be read',password:'A password is needed or it is wrong. Encrypted RAR and 7z are not supported.',space:'Not enough space, or the file is too large for this drive (FAT32 holds up to 4 GB)',damaged:'The archive is damaged or a part of it is missing',unsafe:'The archive was rejected: it tries to write outside its folder',net:'No connection to the console'},
+ru:{title:'Менеджер файлов',back:'← Загрузки',up:'Вверх',mk:'Новая папка',reload:'Обновить',empty:'Папка пуста',int:'Внутренний накопитель',unpack:'Распаковать',ren:'Переименовать',del:'Удалить',cancel:'Отмена',
+mkq:'Название новой папки:',renq:'Новое название:',delq:'Удалить «{0}»? Отменить это нельзя.',delDir:'Удалить папку «{0}» со всем содержимым? Отменить это нельзя.',
+pwq:'Пароль архива «{0}»:',extracting:'Распаковка {0}: {1}%',deleting:'Удаление {0}…',done:'Распаковано в {0}',deleted:'Удалено',more:'Показаны только первые 2000 записей',
+path:'Это место недоступно',nodir:'Не удалось прочитать папку',write:'Не удалось выполнить действие',busy:'Ещё выполняется другая операция',request:'Неверный запрос',host:'Откройте страницу по IP-адресу приставки',
+cancelled:'Распаковка отменена',unsupported:'Этот архив не читается',password:'Нужен пароль или он неверный. Зашифрованные RAR и 7z не поддерживаются.',space:'Не хватает места или файл слишком велик для диска (FAT32 — до 4 ГБ)',damaged:'Архив повреждён или не хватает одной из частей',unsafe:'Архив отклонён: он пытается записать файлы за пределы своей папки',net:'Нет связи с приставкой'},
+uk:{title:'Менеджер файлів',back:'← Завантаження',up:'Вгору',mk:'Нова папка',reload:'Оновити',empty:'Папка порожня',int:'Внутрішній накопичувач',unpack:'Розпакувати',ren:'Перейменувати',del:'Видалити',cancel:'Скасувати',
+mkq:'Назва нової папки:',renq:'Нова назва:',delq:'Видалити «{0}»? Скасувати це неможливо.',delDir:'Видалити папку «{0}» з усім вмістом? Скасувати це неможливо.',
+pwq:'Пароль архіву «{0}»:',extracting:'Розпакування {0}: {1}%',deleting:'Видалення {0}…',done:'Розпаковано в {0}',deleted:'Видалено',more:'Показано лише перші 2000 записів',
+path:'Це місце недоступне',nodir:'Не вдалося прочитати папку',write:'Не вдалося виконати дію',busy:'Ще виконується інша операція',request:'Неправильний запит',host:'Відкрийте сторінку за IP-адресою приставки',
+cancelled:'Розпакування скасовано',unsupported:'Цей архів не читається',password:'Потрібен пароль або він неправильний. Зашифровані RAR і 7z не підтримуються.',space:'Бракує місця або файл завеликий для диска (FAT32 — до 4 ГБ)',damaged:'Архів пошкоджений або бракує однієї з частин',unsafe:'Архів відхилено: він намагається записати файли за межі своєї папки',net:'Немає звʼязку з приставкою'}};
+var L=T[document.documentElement.lang]||T.en,cur='',was=false;
+var $=function(i){return document.getElementById(i)};
+function f(s){var a=arguments;return s.replace(/\{(\d)\}/g,function(m,i){return a[+i+1]})}
+function api(body,ok){fetch('/api/files',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json()}).then(ok).catch(function(){$('msg').textContent=L.net})}
+function say(t,good){$('msg').textContent=t;$('msg').className=good?'good':''}
+function act(body){say('');api(body,function(j){if(!j.ok){say(L[j.error]||L.write);return}if(body.action==='delete'||body.action==='extract'){was=true;poll()}else open(cur)})}
+/* own dialog instead of prompt() and confirm(): value === null asks yes or no */
+function ask(text,value,done){
+  $('dlgText').textContent=text;var i=$('dlgIn');i.style.display=value===null?'none':'';i.value=value||'';$('dlgNo').textContent=L.cancel;$('dlg').style.display='flex';
+  var close=function(ok){$('dlg').style.display='none';if(ok)done(i.value)};
+  $('dlgOk').onclick=function(){close(true)};$('dlgNo').onclick=function(){close(false)};i.onkeydown=function(e){if(e.key==='Enter')close(true);if(e.key==='Escape')close(false)};
+  (value===null?$('dlgNo'):i).focus();
+}
+function size(n){var u=['B','KB','MB','GB','TB'],i=0;while(n>=1024&&i<4){n/=1024;i++}return (i?n.toFixed(1):n)+' '+u[i]}
+function btn(text,cls,fn){var b=document.createElement('button');b.type='button';b.textContent=text;b.className=cls;b.onclick=fn;return b}
+function row(p,it){
+  var r=document.createElement('div');r.className='row';var full=p+'/'+it.name;
+  var n=btn((it.dir?'📁 ':'📄 ')+it.name,'nm',function(){if(it.dir)open(full)});r.appendChild(n);
+  var s=document.createElement('span');s.className='sz';s.textContent=it.dir?'':size(it.size);r.appendChild(s);
+  if(it.archive)r.appendChild(btn(L.unpack,'',function(){
+    lastArchive=full;act({action:'extract',path:full,password:''})}));
+  r.appendChild(btn(L.ren,'alt',function(){ask(L.renq,it.name,function(v){if(v&&v!==it.name)act({action:'rename',path:full,name:v})})}));
+  r.appendChild(btn(L.del,'bad',function(){ask(f(it.dir?L.delDir:L.delq,it.name),null,function(){act({action:'delete',path:full})})}));
+  return r;
+}
+var lastArchive='';
+function open(p){
+  api({action:'list',path:p},function(j){
+    if(!j.ok){say(L[j.error]||L.write);return}
+    cur=j.path;try{localStorage.setItem('ps5-files-path',cur)}catch(e){}
+    $('path').textContent=cur;$('up').disabled=/^\/(data|mnt\/[a-z]+\d)$/.test(cur);$('mk').disabled=false;
+    var box=$('list');box.textContent='';
+    j.items.sort(function(a,b){return (b.dir-a.dir)||a.name.localeCompare(b.name)});
+    j.items.forEach(function(it){box.appendChild(row(cur,it))});
+    if(!j.items.length||j.truncated){var e=document.createElement('div');e.className='row';e.textContent=j.truncated?L.more:L.empty;box.appendChild(e)}
+  });
+}
+function poll(){
+  api({action:'status'},function(j){
+    $('job').style.display=j.running?'block':'none';
+    if(j.running){was=true;$('jobText').textContent=j.kind==='delete'?f(L.deleting,j.name):f(L.extracting,j.name,j.percent);
+      $('fill').style.width=(j.kind==='delete'?100:j.percent)+'%';$('cancel').style.display=j.kind==='delete'?'none':'';setTimeout(poll,1000);return}
+    if(!was)return;was=false;
+    if(j.result==='ok')say(j.kind==='delete'?L.deleted:f(L.done,j.dest),true);else say(L[j.result]||L.write);
+    if(cur)open(cur);
+    if(j.result==='password'&&lastArchive){var p=lastArchive;ask(f(L.pwq,j.name),'',function(pw){if(pw)act({action:'extract',path:p,password:pw})})}
+  });
+}
+$('title').textContent=L.title;$('back').textContent=L.back;$('up').textContent=L.up;$('mk').textContent=L.mk;$('reload').textContent=L.reload;$('cancel').textContent=L.cancel;
+$('back').href='http://'+location.hostname+':'+(new URLSearchParams(location.search).get('web')||'9091')+'/';
+$('up').disabled=$('mk').disabled=true;
+$('up').onclick=function(){open(cur.substring(0,cur.lastIndexOf('/'))||'/')};
+$('mk').onclick=function(){ask(L.mkq,'',function(v){if(v)act({action:'mkdir',path:cur,name:v})})};
+$('reload').onclick=function(){if(cur)open(cur)};
+$('cancel').onclick=function(){api({action:'cancel'},function(){})};
+api({action:'disks'},function(j){
+  (j.disks||[]).forEach(function(d){$('disks').appendChild(btn((d.kind==='int'?L.int:d.root.slice(5).toUpperCase()),'alt',function(){say('');open(d.root)}))});
+  var last='';try{last=localStorage.getItem('ps5-files-path')||''}catch(e){}
+  open(last||'/data');
+});
+was=false;poll();
+})();
+</script></body></html>

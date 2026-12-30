@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Step 2: libcurl + Transmission 4.1.4 + wrapper  ->  build/Transmission-<version>.elf
+# Step 2: libcurl + Transmission 4.1.4 + wrapper  ->  build/ps5torent-<version>.elf
 # Run after scripts/deps.sh (needs the SDK, zlib and OpenSSL from .deps). Normally you run ./build.sh in the repository root instead.
 #
 #   scripts/build-elf.sh            # build everything (idempotent)
@@ -13,7 +13,7 @@ WEBCLIENT="$REPO/patches/web-client"
 LOCALES="$REPO/locales"
 VERSION="$(tr -d '[:space:]' <"$REPO/VERSION")"
 # A test build handed out between releases: PS5TM_DEBUG=N ./build.sh. The page and shim.log then say "0.2 debug N" (two builds of one version can be told apart);
-# the name of the file stays Transmission-<VERSION>.elf. Releases (CI) never set it.
+# the name of the file stays ps5torent-<VERSION>.elf. Releases (CI) never set it.
 SHIM_VER="$VERSION${PS5TM_DEBUG:+ debug $PS5TM_DEBUG}"
 DEPS="$REPO/.deps"
 DL="$DEPS/dl"
@@ -22,8 +22,8 @@ LOGS="$DEPS/logs"
 BUILD="$DEPS/build"
 SDK_DIR="$DEPS/ps5-payload-sdk"
 PARTS="$DEPS/build/parts"          # transmission_d.elf and transmission_i.elf: embedded into the final ELF
-OUT="$REPO/build"                  # the final ELF: build/Transmission-<version>.elf
-ELF="$OUT/Transmission-$VERSION.elf"
+OUT="$REPO/build"                  # the final ELF: build/ps5torent-<version>.elf
+ELF="$OUT/ps5torent-$VERSION.elf"
 
 CURL_VER="8.11.1"
 CURL_URL="https://github.com/curl/curl/releases/download/curl-8_11_1/curl-${CURL_VER}.tar.xz"
@@ -32,6 +32,14 @@ CURL_SHA256="c7ca7db48b0909743eaef34250da02c19bc61d4f1dcedd6603f109409536ab56"
 TR_VER="4.1.4"
 TR_URL="https://github.com/transmission/transmission/releases/download/${TR_VER}/transmission-${TR_VER}.tar.xz"
 TR_SHA256="86e7aa020cdf64826447034bc85f4d3b7c848d8c0891d9dc9b9fddfb2c805d22"
+
+# the archive extractor of the file manager
+XZ_VER="5.8.1"
+XZ_URL="https://github.com/tukaani-project/xz/releases/download/v${XZ_VER}/xz-${XZ_VER}.tar.xz"
+XZ_SHA256="0b54f79df85912504de0b14aec7971e3f964491af1812d83447005807513cd9e"
+LA_VER="3.8.1"
+LA_URL="https://github.com/libarchive/libarchive/releases/download/v${LA_VER}/libarchive-${LA_VER}.tar.xz"
+LA_SHA256="19f917d42d530f98815ac824d90c7eaf648e9d9a50e4f309c812457ffa5496b5"
 
 CA_URL="https://raw.githubusercontent.com/certifi/python-certifi/2026.07.22/certifi/cacert.pem"
 CA_SHA256="9cc2a774b5198dcff14d9be1e66091f538975d867ce029a96bce15a55dfd730f"
@@ -128,6 +136,44 @@ else
     say "libcurl: already built"
 fi
 
+
+# ---------- 2b. liblzma + libarchive (file manager: unpacking ZIP, RAR, 7z, TAR) ----------
+if [ ! -f "$P/lib/liblzma.a" ]; then
+    say "liblzma $XZ_VER"
+    fetch "$XZ_URL" "$DL/xz-$XZ_VER.tar.xz" "$XZ_SHA256"
+    [ -d "$SRC/xz-$XZ_VER" ] || tar -xf "$DL/xz-$XZ_VER.tar.xz" -C "$SRC"
+    (
+        cd "$SRC/xz-$XZ_VER"
+        export CFLAGS="-O2 -fPIC"
+        ./configure --prefix="$PREFIX" --host=x86_64-pc-freebsd --enable-static --disable-shared --disable-threads \
+            --disable-xz --disable-xzdec --disable-lzmadec --disable-lzmainfo --disable-scripts --disable-doc --disable-nls
+        make -j"$JOBS"
+        make DESTDIR="$PS5_SYSROOT" install
+    ) >"$LOGS/xz.log" 2>&1 || { tail -30 "$LOGS/xz.log"; die "liblzma build failed (log: $LOGS/xz.log)"; }
+fi
+LA_ID="libarchive:$LA_SHA256:utf8-1"
+if [ "$(cat "$P/.ps5tm-libarchive" 2>/dev/null)" != "$LA_ID" ]; then rm -f "$P/lib/libarchive.a" "$P/.ps5tm-libarchive"; fi
+if [ ! -f "$P/lib/libarchive.a" ]; then
+    say "libarchive $LA_VER"
+    fetch "$LA_URL" "$DL/libarchive-$LA_VER.tar.xz" "$LA_SHA256"
+    [ -d "$SRC/libarchive-$LA_VER" ] || tar -xf "$DL/libarchive-$LA_VER.tar.xz" -C "$SRC"
+    (
+        cd "$SRC/libarchive-$LA_VER"
+        # The console has no UTF-8 locale to ask for: without this, 7z and RAR archives with non-Latin names cannot be read.
+        perl -0pi -e 's/(\treturn charset;\n)(?!\treturn "UTF-8")/$1\treturn "UTF-8"; \/* ps5torent+ *\/\n/' libarchive/archive_string.c
+        grep -q 'return "UTF-8"; /\* ps5torent+' libarchive/archive_string.c
+        export CPPFLAGS="-I$P/include" LDFLAGS="-L$P/lib" CFLAGS="-O2 -fPIC"
+        ./configure --prefix="$PREFIX" --host=x86_64-pc-freebsd --enable-static --disable-shared \
+            --disable-bsdtar --disable-bsdcat --disable-bsdcpio --disable-bsdunzip --disable-acl --disable-xattr \
+            --with-zlib --with-lzma --without-bz2lib --without-libb2 --without-iconv --without-lz4 --without-zstd \
+            --without-lzo2 --without-nettle --with-openssl --without-mbedtls --without-xml2 --without-expat
+        make -j"$JOBS" libarchive.la
+        mkdir -p "$PS5_SYSROOT$PREFIX/lib" "$PS5_SYSROOT$PREFIX/include"
+        cp .libs/libarchive.a "$PS5_SYSROOT$PREFIX/lib/"
+        cp libarchive/archive.h libarchive/archive_entry.h "$PS5_SYSROOT$PREFIX/include/"
+        printf '%s\n' "$LA_ID" >"$P/.ps5tm-libarchive"
+    ) >"$LOGS/libarchive.log" 2>&1 || { tail -30 "$LOGS/libarchive.log"; die "libarchive build failed (log: $LOGS/libarchive.log)"; }
+fi
 
 # ---------- 3. Transmission ----------
 # prospero.sh exports DESTDIR. The install of Transmission's third-party libraries
@@ -290,9 +336,12 @@ perl -e '
     print "static char const kPageHtml[] = R\"HTML(" . $html . ")HTML\";\n";
 ' "$SRCDIR/manager/page" >"$GEN/ps5tm_page.h"
 
+perl -e 'local $/; open(my $f, "<:raw", $ARGV[0]) or die; print "static char const kFilesHtml[] = R\"HTML(", <$f>, ")HTML\";\n"' "$SRCDIR/manager/page/files.html" >"$GEN/ps5tm_files_page.h"
+perl -e 'local $/; open(my $f, "<:raw", $ARGV[0]) or die; print "static char const kSpeedHtml[] = R\"HTML(", <$f>, ")HTML\";\n"' "$SRCDIR/manager/page/speed.html" >"$GEN/ps5tm_speed_page.h"
+
 # Settings page languages: the built-in Russian and English tables (locales/*.strings of the project) become one header.
 # Other languages are put by the user into /data/Transmission/locales, the built-in ones cannot be broken.
-{ printf 'static char const kLangRuStrings[] = R"LANG(\n'; cat "$LOCALES/ru.strings"; printf '\n)LANG";\nstatic char const kLangEnStrings[] = R"LANG(\n'; cat "$LOCALES/en.strings"; printf '\n)LANG";\n'; } >"$GEN/ps5tm_lang_data.h"
+{ printf 'static char const kLangRuStrings[] = R"LANG(\n'; cat "$LOCALES/ru.strings"; printf '\n)LANG";\nstatic char const kLangUkStrings[] = R"LANG(\n'; cat "$LOCALES/uk.strings"; printf '\n)LANG";\nstatic char const kLangEnStrings[] = R"LANG(\n'; cat "$LOCALES/en.strings"; printf '\n)LANG";\n'; } >"$GEN/ps5tm_lang_data.h"
 # the manager (settings server, supervisor, notifications, system service ...): src/manager/*.cc, one object each;
 # plus the shared picker core (src/common/fs_list.cc)
 UI_OBJS=()
@@ -348,11 +397,11 @@ fi
 
 
 # Transmission.elf: the manager (settings page, notifications, daemon supervision) with the daemon inside.
-say "Embedding the daemon and linking build/Transmission.elf (manager)"
+say "Embedding the daemon and linking build/ps5torent.elf (manager)"
 "$CC" -x assembler-with-cpp -DBLOB_PATH="\"$PARTS/transmission_d.elf\"" -c "$SRCDIR/asm/daemon_blob.S" -o "$GEN/daemon_blob.o"
 "$CC" -x assembler-with-cpp -DICON_BLOB_PATH="\"$PARTS/transmission_i.elf\"" -c "$SRCDIR/asm/icon_blob.S" -o "$GEN/icon_blob.o"
 "$CXX" -O2 -o "$ELF" "$GEN"/obj-manager/*.o "${UI_OBJS[@]}" "$GEN/daemon_blob.o" "$GEN/icon_blob.o" \
-    -Wl,--wrap=pthread_create -L"$P/lib" "$P/lib/libcurl.a" "$P/lib/libssl.a" "$P/lib/libcrypto.a" -lz >"$LOGS/link-Transmission.log" 2>&1 \
+    -Wl,--wrap=pthread_create -L"$P/lib" "$P/lib/libarchive.a" "$P/lib/liblzma.a" "$P/lib/libcurl.a" "$P/lib/libssl.a" "$P/lib/libcrypto.a" -lz >"$LOGS/link-Transmission.log" 2>&1 \
     || { tail -30 "$LOGS/link-Transmission.log"; die "linking Transmission.elf failed (log: $LOGS/link-Transmission.log)"; }
 "$STRIP" --strip-debug "$ELF"
 [ "$(wc -c <"$ELF")" -gt "$(wc -c <"$PARTS/transmission_d.elf")" ] || die "the daemon was not embedded into Transmission.elf"
@@ -361,7 +410,7 @@ say "Done"
 ls -l "$ELF"
 printf 'SHA-256: %s\n' "$(sha256_of "$ELF")"
 printf '%s\n' \
-    "Send to the PS5 (ELF loader on 9021):  nc -q0 <IP_PS5> 9021 < build/Transmission-$VERSION.elf" \
+    "Send to the PS5 (ELF loader on 9021):  nc -q0 <IP_PS5> 9021 < build/ps5torent-$VERSION.elf" \
     "Web interface:  http://<IP_PS5>:9091/   (the address arrives as a notification)" \
     "Settings page:  http://<IP_PS5>:9092/" \
     "Data and log:   /data/Transmission/  (config.cfg, shim.log, transmission.log, config/settings.json)"

@@ -5,6 +5,50 @@ the heading of every version is `## [<version>]` (no date: the date of a release
 becomes the notes of the GitHub release (see `docs/releasing.md`). A release only needs `VERSION` to be raised and the section to be written.
 Every bullet is ONE line (no wrapped lines). `VERSION` is raised only after the current version has been tagged: until then new changes go into the section of that version.
 
+## [0.5.6] - 2026-12-30
+
+- Speed profile, set once: uTP off, encryption "allowed", cache 64 MB, 40 peers per torrent and 100 in total, one download at a time.
+
+## [0.5.5] - 2026-12-30
+
+- New application icon (look198314): "Media" tab, browser tab, page header. A changed image registers the app anew.
+- The drive eject dialog knows the new process names as its own.
+
+## [0.5.4] - 2026-12-30
+
+- The processes are called ps5torent+.elf, ps5torent+_d.elf and ps5torent+_i.elf; a running older version (old names) is still found and replaced.
+
+## [0.5.3] - 2026-12-30
+
+- Speed test page (`/speed` on the settings port): network over one and eight connections, writing to the drive, load of the running download.
+
+## [0.5.2] - 2026-12-29
+
+- Set once: port mapping (UPnP, NAT-PMP), DHT, PEX, local discovery, 1000 connections in total and 500 per torrent.
+
+## [0.5.1] - 2026-12-29
+
+- uTP socket buffers are set on FreeBSD (step down until accepted).
+- The report measures the write speed of the internal drive.
+
+## [0.5.0] - 2026-12-29
+
+- uTP is switched off once at the first start (it can be switched on again in Preferences → Network).
+
+## [0.4.9] - 2026-12-29
+
+- Preferences opened from the side menu: checkboxes and tabs react again, the menu no longer stays over the dialog.
+
+## [0.4.8] - 2026-12-29
+
+- Write cache 32 MB, 300 peers in total and 100 per torrent (only where the old defaults were still set).
+
+## [0.4.7] - 2026-12-29
+
+- File manager (`/files` on the settings port): browse, new folder, rename, delete, unpack ZIP, RAR, 7z, TAR, TAR.GZ, TAR.XZ, GZ, XZ.
+- The built-in updater has no release source and is off.
+- Build and changes: look198314.
+
 ## [0.4.1]
 
 ### Changes

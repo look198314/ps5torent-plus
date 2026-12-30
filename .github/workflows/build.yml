@@ -70,13 +70,14 @@ jobs:
       - name: Check the translation tables
         run: |
           node tools/lang-tool.js check src/manager/page locales/en.strings locales/ru.strings
+          node tools/lang-tool.js check src/manager/page locales/en.strings locales/uk.strings
           node tools/web-i18n-check.js locales/ru.strings locales/en.strings .deps/build/generated/web_public_html
 
       - name: Keep the ELF
         uses: actions/upload-artifact@v7
         with:
-          name: Transmission-elf
-          path: build/Transmission-*.elf
+          name: ps5torent-elf
+          path: build/ps5torent-*.elf
           if-no-files-found: error
           retention-days: 14
 

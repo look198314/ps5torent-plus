@@ -5,8 +5,8 @@
 #include "ui_internal.h"
 #include "ps5tm_page.h" // kPageHtml: the settings page assembled from src/manager/page/ by scripts/build-elf.sh
 #include "icon0.h"
-#include "icon128.h" // the original 128x128 Transmission icon: the page header
-#include "iconfav.h" // favicon of the settings server: the same icon with a blue lever, so the tab is not confused with the Transmission page
+#include "icon128.h" // the 128x128 icon: the page header
+#include "iconfav.h" // favicon of the settings server
 
 namespace ps5tm_ui
 {
@@ -19,9 +19,41 @@ static void handle_connection(int fd, std::string const& client)
         return;
     }
 
+    // The side menu of the Transmission web interface (same console, the daemon port) switches "turn off when done". Only that
+    // origin, only these requests; from it /api/config accepts nothing but the two settings below.
+    tl_cors.clear();
+    auto const host = req.host.substr(0, req.host.rfind(':'));
+    if (!host.empty() && req.origin == "http://" + host + ":" + std::to_string(g_cfg.daemon_port.load()) &&
+        (req.path == "/api/state" || req.path == "/api/autosleep" || req.path == "/api/config"))
+    {
+        if (req.path == "/api/config" && req.method == "POST" && req.body != "{\"autosleep_action\":\"poweroff\",\"keep_awake\":\"yes\"}")
+        {
+            send_json(fd, 403, "Forbidden", "{\"ok\":false}");
+            return;
+        }
+        tl_cors = "Access-Control-Allow-Origin: " + req.origin + "\r\nAccess-Control-Allow-Headers: Content-Type\r\nVary: Origin\r\n";
+        if (req.method == "OPTIONS")
+        {
+            send_response(fd, 204, "No Content", "text/plain", "");
+            return;
+        }
+    }
+
     if (req.method == "GET" && (req.path == "/" || req.path == "/index.html"))
     {
         send_response(fd, 200, "OK", "text/html; charset=utf-8", build_settings_page(kPageHtml));
+    }
+    else if (req.method == "GET" && (req.path == "/files" || req.path.compare(0, 7, "/files?") == 0))
+    {
+        send_response(fd, 200, "OK", "text/html; charset=utf-8", files_page());
+    }
+    else if (req.method == "GET" && (req.path == "/speed" || req.path.compare(0, 7, "/speed?") == 0))
+    {
+        send_response(fd, 200, "OK", "text/html; charset=utf-8", speed_page());
+    }
+    else if (req.method == "GET" && req.path == "/api/speed")
+    {
+        send_json(fd, 200, "OK", speed_json());
     }
     else if (req.method == "GET" && req.path == "/icon.png")
     {
@@ -108,7 +140,7 @@ static void handle_connection(int fd, std::string const& client)
             std::string{ "# the Transmission log itself (transmission.log, the last lines)\n" } +
                 read_file_tail("/data/Transmission/logs/transmission.log", 12000));
     }
-    else if (req.method == "POST" && (req.path == "/api/config" || req.path == "/api/quit" || req.path == "/api/sleep" || req.path == "/api/autosleep" || req.path == "/api/notifications" || req.path == "/api/folders" || req.path == "/api/fs" || req.path == "/api/daemon" || req.path == "/api/icon" || req.path == "/api/update" || req.path == "/api/report"))
+    else if (req.method == "POST" && (req.path == "/api/config" || req.path == "/api/quit" || req.path == "/api/sleep" || req.path == "/api/autosleep" || req.path == "/api/notifications" || req.path == "/api/folders" || req.path == "/api/fs" || req.path == "/api/daemon" || req.path == "/api/icon" || req.path == "/api/update" || req.path == "/api/report" || req.path == "/api/files" || req.path == "/api/speed"))
     {
         if (!is_json(req))
         {
@@ -117,6 +149,14 @@ static void handle_connection(int fd, std::string const& client)
         else if (req.path == "/api/config")
         {
             handle_config(fd, req);
+        }
+        else if (req.path == "/api/speed")
+        {
+            send_json(fd, 200, "OK", speed_start() ? "{\"ok\":true}" : "{\"ok\":false}");
+        }
+        else if (req.path == "/api/files")
+        {
+            handle_files(fd, req);
         }
         else if (req.path == "/api/daemon")
         {

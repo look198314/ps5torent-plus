@@ -3,7 +3,7 @@
 # the imports of the built ELFs with the allowed list scripts/allowed-imports.txt (the imports of the verified build 3.11
 # plus what was added later and verified on a console: `sync`, since 0.0.57).
 # Usage (from any folder):  scripts/check-imports.sh [ELF ...]
-#   default: build/Transmission-<version>.elf and the embedded daemon .deps/build/parts/transmission_d.elf
+#   default: build/ps5torent-<version>.elf and the embedded daemon .deps/build/parts/transmission_d.elf
 # Exit code 0 = no extra imports. Override the nm tool with NM=... (llvm-nm is found automatically when it is installed).
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
@@ -15,7 +15,7 @@ if [ -z "${NM:-}" ]; then
         if command -v "$c" >/dev/null 2>&1; then NM="$c"; break; fi
     done
 fi
-[ $# -gt 0 ] || set -- "$REPO/build/Transmission-$VERSION.elf" "$REPO/.deps/build/parts/transmission_d.elf"
+[ $# -gt 0 ] || set -- "$REPO/build/ps5torent-$VERSION.elf" "$REPO/.deps/build/parts/transmission_d.elf"
 allowed="$(sort -u "$ALLOWED")"
 rc=0
 for elf in "$@"; do

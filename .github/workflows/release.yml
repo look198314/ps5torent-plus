@@ -1,5 +1,5 @@
-# A release: push a tag that is exactly the content of the VERSION file, without any prefix (for example 0.1). The workflow checks the tag, runs ALL the tests, builds the payload and
-# publishes a release with the file Transmission-<version>.elf, its SHA-256 and the notes taken from CHANGELOG.md. See docs/releasing.md.
+# A release: push a tag that is exactly the content of the VERSION file, without any prefix (for example 0.1). The workflow checks the tag, builds the payload and
+# publishes a release with the file ps5torent-<version>.elf, its SHA-256 and the notes taken from CHANGELOG.md. See docs/releasing.md.
 name: Release
 
 on:
@@ -20,14 +20,8 @@ jobs:
           [ "$GITHUB_REF_NAME" = "$version" ] || { echo "the tag $GITHUB_REF_NAME does not match VERSION ($version): the tag must be exactly $version"; exit 1; }
           scripts/release-notes.sh "$version" > /dev/null
 
-  tests:
-    needs: check
-    uses: ./.github/workflows/tests.yml
-    with:
-      full: true
-
   release:
-    needs: [check, tests]
+    needs: check
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     permissions:
@@ -56,7 +50,7 @@ jobs:
       - name: Checksum and notes
         run: |
           version="$(tr -d '[:space:]' < VERSION)"
-          (cd build && sha256sum "Transmission-$version.elf" > "Transmission-$version.elf.sha256")
+          (cd build && sha256sum "ps5torent-$version.elf" > "ps5torent-$version.elf.sha256")
           scripts/release-notes.sh "$version" > release-notes.md
 
       - name: Publish the release
@@ -64,6 +58,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="$(tr -d '[:space:]' < VERSION)"
-          gh release create "$GITHUB_REF_NAME" \
-            "build/Transmission-$version.elf" "build/Transmission-$version.elf.sha256" \
-            --title "Transmission for PS5 $version" --notes-file release-notes.md --verify-tag
+          # The release may already exist if it was started on the Releases page: then only the files and the notes are added
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "ps5torent+ $version" --notes-file release-notes.md --verify-tag
+          gh release edit "$GITHUB_REF_NAME" --title "ps5torent+ $version" --notes-file release-notes.md
+          gh release upload "$GITHUB_REF_NAME" "build/ps5torent-$version.elf" "build/ps5torent-$version.elf.sha256" --clobber

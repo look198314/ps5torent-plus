@@ -231,6 +231,7 @@ static std::string lang_parse(std::string text, int mode, LangData& out)
 struct LangEmbedded
 {
     LangData ru;
+    LangData uk;
     LangData en;
     std::map<std::string, std::string> key_by_text; // English fragment of the page -> key
     std::string error; // not empty: the built-in table is damaged (a build error), translation is off
@@ -245,6 +246,10 @@ static LangEmbedded const& lang_embedded()
         if (err.empty())
         {
             err = lang_parse(kLangRuStrings, 1, e.ru);
+        }
+        if (err.empty())
+        {
+            err = lang_parse(kLangUkStrings, 1, e.uk);
         }
         if (!err.empty())
         {
@@ -263,6 +268,11 @@ static LangEmbedded const& lang_embedded()
         for (auto const& entry : e.ru.map)
         {
             e.ru.known += e.en.map.count(entry.first);
+        }
+        e.uk.known = 0;
+        for (auto const& entry : e.uk.map)
+        {
+            e.uk.known += e.en.map.count(entry.first);
         }
         return e;
     }();
@@ -348,7 +358,7 @@ static std::string lang_load_file(std::string const& file, LangData& out)
 std::string lang_default()
 {
     char const* const forced = std::getenv("PS5TM_TEST_LANG"); // host checks set the language so the page stays Russian
-    if (forced != nullptr && (std::strcmp(forced, "ru") == 0 || std::strcmp(forced, "en") == 0))
+    if (forced != nullptr && (std::strcmp(forced, "ru") == 0 || std::strcmp(forced, "uk") == 0 || std::strcmp(forced, "en") == 0))
     {
         return forced;
     }
@@ -357,13 +367,13 @@ std::string lang_default()
     {
         return ""; // the helper has not answered yet: the language is still unknown
     }
-    return code == 8 ? "ru" : "en";
+    return code == 8 ? "ru" : code == 30 ? "uk" : "en"; // 30: Ukrainian
 }
 
 // Validation of the value selected in the list (for saving the settings): "" or an error code.
 std::string lang_validate_choice(std::string const& value)
 {
-    if (value == "ru" || value == "en")
+    if (value == "ru" || value == "uk" || value == "en")
     {
         return "";
     }
@@ -405,6 +415,10 @@ static std::string ps5tm_tr_impl(char const* key, std::initializer_list<std::str
         if (id == "ru")
         {
             primary = &emb.ru;
+        }
+        else if (id == "uk")
+        {
+            primary = &emb.uk;
         }
         else if (id.compare(0, 5, "file:") == 0)
         {
@@ -510,7 +524,7 @@ static std::string ps5tm_web_lang_js_impl()
         map += std::string{ first ? "" : "," } + js_quote(kv.first) + ":" + js_quote(target);
         first = false;
     }
-    return "window.PS5_I18N={lang:" + js_quote(id) + ",plural:" + js_quote(id == "ru" ? "ru" : "en") + ",map:" + map + "}};\n";
+    return "window.PS5_I18N={lang:" + js_quote(id) + ",plural:" + js_quote(id == "ru" || id == "uk" ? id : std::string{ "en" }) + ",map:" + map + "}};\n";
 }
 
 static std::string ps5tm_guard_messages_text_impl()
@@ -546,6 +560,7 @@ static LangListing lang_list()
     LangListing l;
     auto const& emb = lang_embedded();
     l.items.emplace_back("ru", emb.ru.name.empty() ? std::string{ "Русский" } : emb.ru.name);
+    l.items.emplace_back("uk", emb.uk.name.empty() ? std::string{ "Українська" } : emb.uk.name);
     l.items.emplace_back("en", emb.en.name.empty() ? std::string{ "English" } : emb.en.name);
     std::vector<std::string> files;
     if (DIR* d = opendir(LocalesDir))
@@ -579,7 +594,7 @@ static LangListing lang_list()
 
 
 // The saved language when the page opens: empty: the default language (and it is remembered); invalid: the default language (and it is remembered), the page reports why.
-static LangResolved lang_resolve()
+LangResolved lang_resolve()
 {
     LangResolved r;
     std::string const saved = ps5tm_language();
@@ -598,7 +613,7 @@ static LangResolved lang_resolve()
     {
         use_default();
     }
-    else if (saved == "ru" || saved == "en")
+    else if (saved == "ru" || saved == "uk" || saved == "en")
     {
         r.id = saved;
     }
@@ -721,11 +736,11 @@ std::string build_settings_page(char const* source)
     LangResolved const r = lang_resolve();
     auto const& emb = lang_embedded();
     std::string page = source;
-    std::string code = r.id == "ru" ? "ru" : "en";
+    std::string code = r.id == "ru" || r.id == "uk" ? r.id : std::string{ "en" };
     if (r.id != "en" && emb.error.empty())
     {
         int translated = 0;
-        page = lang_localize(page, emb, r.id == "ru" ? emb.ru : r.file, translated);
+        page = lang_localize(page, emb, r.id == "ru" ? emb.ru : r.id == "uk" ? emb.uk : r.file, translated);
         shim_log("settings page: language %s: %d fragments translated", r.id.c_str(), translated);
     }
     if (r.id.compare(0, 5, "file:") == 0)

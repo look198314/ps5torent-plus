@@ -128,7 +128,7 @@ std::string sleep_events_text()
         std::string const line = all.substr(pos, end - pos);
         pos = end + 1;
         for (char const* key : { "sleep:", "frozen for", "resume detected", "daemon: start", "daemon: running", "daemon: paused", "daemon: SIGTERM", "daemon: restarting",
-                                 "NOTIFY: Transmission stopped", "NOTIFY: Transmission started", "console will go to sleep", "====" })
+                                 "NOTIFY: ps5torent+ stopped", "NOTIFY: ps5torent+ started", "console will go to sleep", "====" })
         {
             if (line.find(key) != std::string::npos)
             {
@@ -150,7 +150,7 @@ std::string report_text()
     std::vector<char> ring(12000);
     std::size_t const ring_len = ps5tm_log_ring_copy(ring.data(), ring.size());
 
-    std::string text = "# Transmission for the PS5: report\n";
+    std::string text = "# ps5torent+: report\n";
     text += "# Look through this file before you send it: it has paths, the names of your torrents and the settings. The address of the console is replaced by ";
     text += std::string{ IpMask } + ".\n";
     text += "# created: " + local_time_text() + "\n";
@@ -171,6 +171,7 @@ std::string report_text()
     text += section("manager log file (shim.log, latest)", read_file_tail("/data/Transmission/logs/shim.log", 30000));
     text += section("sleep and daemon events", sleep_events_text());
     text += section("Transmission log (latest)", read_file_tail("/data/Transmission/logs/transmission.log", 12000));
+    text += section("speed test (/speed page)", speed_json());
     text += section("daemon output (console.log, latest)", read_file_tail("/data/Transmission/logs/console.log", 6000));
     text += section("daemon wrapper log (daemon.log, latest)", read_file_tail("/data/Transmission/logs/daemon.log", 8000));
 

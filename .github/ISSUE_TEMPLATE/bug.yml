@@ -1,0 +1,24 @@
+name: Bug / Ошибка / Помилка
+description: Something does not work / Что-то не работает / Щось не працює
+body:
+  - type: textarea
+    attributes:
+      label: What happened / Что случилось / Що сталося
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Version of ps5torent+ / Версия / Версія
+      placeholder: "0.5.6"
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: PS5 firmware / Прошивка
+      placeholder: "14.42"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Report / Отчёт / Звіт
+      description: "Settings page → Diagnostics → Prepare report. Look through it first: it has paths and names of torrents. / Сначала просмотрите: в нём есть пути и названия торрентов."

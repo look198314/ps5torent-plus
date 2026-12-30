@@ -2,6 +2,7 @@
  *
  * License: GPL-3.0-or-later (like Transmission). */
 
+#include <stdlib.h>
 #include "ps5tm_common.h"
 
 
@@ -53,7 +54,10 @@ int write_default_settings(void)
         "    \"lpd-enabled\": false,\n"
         "    \"peer-port\": 51413,\n"
         "    \"peer-port-random-on-start\": false,\n"
-        "    \"preallocation\": 0\n"
+        "    \"preallocation\": 0,\n"
+        "    \"cache-size-mb\": 32,\n"
+        "    \"peer-limit-global\": 300,\n"
+        "    \"peer-limit-per-torrent\": 100\n"
         "}\n",
         download_dir, RPC_PORT);
     if (n < 0 || (size_t)n >= sizeof(json))
@@ -116,6 +120,75 @@ static int settings_force_value(char *buf, size_t cap, const char *key, const ch
 }
 
 /* String value of a key from the settings.json text (with parsing of \\ and \"); 0 if the key is missing or it is not a string. */
+/* A key that still holds the default of Transmission gets the faster value of this build; a value chosen by the user stays. */
+static int settings_raise_default(char *buf, size_t cap, const char *key, long old_value, const char *new_value)
+{
+    char pat[96];
+    const char *k;
+    char *end;
+    long value;
+
+    snprintf(pat, sizeof(pat), "\"%s\"", key);
+    k = strstr(buf, pat);
+    if (k == NULL)
+        return 0;
+    k += strlen(pat);
+    while (*k == ' ' || *k == ':')
+        k++;
+    value = strtol(k, &end, 10);
+    if (end == k || value != old_value)
+        return 0;
+    return settings_force_value(buf, cap, key, new_value, 0);
+}
+
+/* This build starts with uTP off. preferred_transports (a list) wins over utp-enabled, so both are set. */
+static void settings_utp_off(char *buf, size_t cap)
+{
+    static const char list[] = "[\"tcp\"]";
+    char *k = strstr(buf, "\"preferred_transports\"");
+    if (k == NULL)
+        k = strstr(buf, "\"preferred-transports\"");
+    settings_force_value(buf, cap, "utp-enabled", "false", 1);
+    if (k != NULL) {
+        char *open, *close;
+        k = strstr(buf, "\"preferred_transports\"");
+        if (k == NULL)
+            k = strstr(buf, "\"preferred-transports\"");
+        open = k ? strchr(k, '[') : NULL;
+        close = open ? strchr(open, ']') : NULL;
+        if (close != NULL) {
+            size_t tail = strlen(close + 1) + 1, n = sizeof(list) - 1;
+            if ((size_t)(open - buf) + n + tail <= cap) {
+                memmove(open + n, close + 1, tail);
+                memcpy(open, list, n);
+            }
+        }
+    }
+}
+
+/* Connection settings as in a desktop client: port mapping (UPnP, NAT-PMP), every way of finding peers, more connections. */
+static void settings_connections(char *buf, size_t cap)
+{
+    settings_force_value(buf, cap, "port-forwarding-enabled", "true", 1);
+    settings_force_value(buf, cap, "dht-enabled", "true", 1);
+    settings_force_value(buf, cap, "pex-enabled", "true", 1);
+    settings_force_value(buf, cap, "lpd-enabled", "true", 1);
+    settings_force_value(buf, cap, "peer-limit-global", "1000", 1);
+    settings_force_value(buf, cap, "peer-limit-per-torrent", "500", 1);
+}
+
+/* Speed profile of 0.5.6 (requested by look198314): plain TCP, few but fast peers, one download at a time, a large write cache. */
+static void settings_speed_profile(char *buf, size_t cap)
+{
+    settings_utp_off(buf, cap);
+    settings_force_value(buf, cap, "encryption", "0", 1); /* 0 = allowed, 1 = preferred, 2 = required */
+    settings_force_value(buf, cap, "cache-size-mb", "64", 1);
+    settings_force_value(buf, cap, "peer-limit-per-torrent", "40", 1);
+    settings_force_value(buf, cap, "peer-limit-global", "100", 1);
+    settings_force_value(buf, cap, "download-queue-enabled", "true", 1);
+    settings_force_value(buf, cap, "download-queue-size", "1", 1);
+}
+
 static int settings_get_string(const char *buf, const char *key, char *out, size_t size)
 {
     char pat[96];
@@ -172,7 +245,7 @@ void guard_enforce_settings(void)
     char buf[65536];
     FILE *f = fopen(SETTINGS_FILE, "rb");
     size_t n;
-    int temp_fixed, prealloc_fixed, dir_fixed = 0;
+    int temp_fixed, prealloc_fixed, dir_fixed = 0, speed_fixed = 0, utp_fixed = 0, conn_fixed = 0, profile_fixed = 0;
     char cur_dir[GUARD_PATH] = "";
 
     if (f == NULL)
@@ -184,6 +257,21 @@ void guard_enforce_settings(void)
     buf[n] = 0;
     temp_fixed = settings_force_value(buf, sizeof(buf), "incomplete-dir-enabled", "false", 0);
     prealloc_fixed = settings_force_value(buf, sizeof(buf), "preallocation", "0", 1);
+    speed_fixed += settings_raise_default(buf, sizeof(buf), "cache-size-mb", 4, "32");
+    speed_fixed += settings_raise_default(buf, sizeof(buf), "peer-limit-global", 200, "300");
+    speed_fixed += settings_raise_default(buf, sizeof(buf), "peer-limit-per-torrent", 50, "100");
+    if (access(CONFIG_DIR "/utp_off_once", F_OK) != 0) { /* only once: the user may switch it on again */
+        settings_utp_off(buf, sizeof(buf));
+        utp_fixed = 1;
+    }
+    if (access(CONFIG_DIR "/connections_once", F_OK) != 0) { /* only once: later changes of the user stay */
+        settings_connections(buf, sizeof(buf));
+        conn_fixed = 1;
+    }
+    if (access(CONFIG_DIR "/speed_profile_056_once", F_OK) != 0) { /* only once: later changes of the user stay */
+        settings_speed_profile(buf, sizeof(buf));
+        profile_fixed = 1;
+    }
     settings_get_string(buf, "download-dir", cur_dir, sizeof(cur_dir));
     {
         /* The path of the torrent is never substituted: it stays the one it had when adding. Only "Transmission's own default folder" changes
@@ -204,9 +292,17 @@ void guard_enforce_settings(void)
             dir_fixed = settings_force_value(buf, sizeof(buf), "download-dir", quoted, 1);
         }
     }
-    if (!temp_fixed && !prealloc_fixed && !dir_fixed)
+    if (!temp_fixed && !prealloc_fixed && !dir_fixed && !speed_fixed && !utp_fixed && !conn_fixed && !profile_fixed)
         return;
     if (write_file_atomic(SETTINGS_FILE, buf, strlen(buf)) == 0) {
+        if (utp_fixed && write_file_atomic(CONFIG_DIR "/utp_off_once", "1\n", 2) == 0)
+            shim_log("settings: uTP switched off (once)");
+        if (conn_fixed && write_file_atomic(CONFIG_DIR "/connections_once", "1\n", 2) == 0)
+            shim_log("settings: port mapping, peer discovery and connection limits set (once)");
+        if (profile_fixed && write_file_atomic(CONFIG_DIR "/speed_profile_056_once", "1\n", 2) == 0)
+            shim_log("settings: speed profile set (once): no uTP, encryption allowed, cache 64 MB, 40/100 peers, one download at a time");
+        if (speed_fixed)
+            shim_log("settings: the write cache and the peer limits were raised from the defaults of Transmission");
         if (temp_fixed)
             shim_log("guard: the temporary folder was ON in settings.json: switched OFF");
         if (dir_fixed)

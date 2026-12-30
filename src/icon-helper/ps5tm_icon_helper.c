@@ -30,7 +30,7 @@
 #include <unistd.h>
 
 #define TITLE_ID "TRNS00001"
-#define PROC_NAME "transmission_i.elf"
+#define PROC_NAME "ps5torent+_i.elf"
 #define REQUEST_FILE "/data/Transmission/icon/request"
 #define RESULT_FILE "/data/Transmission/icon/result"
 #define LOG_FILE "/data/Transmission/logs/icon.log"

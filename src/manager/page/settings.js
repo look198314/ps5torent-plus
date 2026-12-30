@@ -2,10 +2,10 @@ var LANG_INFO=@@LANG_INFO@@;
 function langErr(c){var p=String(c).split(':'),k=p[0],a=p.slice(1).join(':'),E={read:'could not read the file',size:'the file is too large',utf8:'the file is not UTF-8',syntax:'error in line ',first:'the first entry must be the LanguageName line with the language name',name:'invalid language name',dup:'duplicate key ',chars:'invalid characters in line ',empty:'the file has no known strings',notfound:'file not found',bad:'invalid file name'};return (E[k]||k)+((k==='syntax'||k==='chars'||k==='dup')?a:'')}
 function langNotice(){var t='';if(LANG_INFO.fallback)t+=' The saved language “'+LANG_INFO.fallback+'” is unavailable ('+langErr(LANG_INFO.reason)+'): the default language was switched on.';LANG_INFO.skipped.forEach(function(x){t+=' Skipped file '+x[0]+': '+langErr(x[1])+'.'});return t}
 var SCHEMA=[
- {h:'Language / Язык'},
- {k:'language',t:'sel',l:'Interface language',d:'Russian and English are built in; other languages come from .strings files in the locales folder (/data/Transmission/locales). The list is read when the page opens. After saving, the page reloads by itself.'+langNotice(),o:@@LANG_OPTS@@},
+ {h:'Language / Мова / Язык'},
+ {k:'language',t:'sel',l:'Interface language',d:'Russian, Ukrainian and English are built in; other languages come from .strings files in the locales folder (/data/Transmission/locales). The list is read when the page opens. After saving, the page reloads by itself.'+langNotice(),o:@@LANG_OPTS@@},
  {h:'Notifications'},
- {k:'notify_startup',t:'bool',l:'Start, stop and restart of Transmission'},
+ {k:'notify_startup',t:'bool',l:'Start, stop and restart of ps5torent+'},
  {k:'notify_torrent_started',t:'bool',l:'Torrent started'},
  {k:'notify_torrent_finished',t:'bool',l:'Torrent finished'},
  {k:'notify_torrent_error',t:'bool',l:'Torrent error',d:'No space, no access, disk error.'},
@@ -16,31 +16,28 @@ var SCHEMA=[
  {k:'notify_game_pause',t:'bool',l:'Pausing and resuming downloads during a game',d:'A console message when downloads are paused or resumed because of a game.',m:['For example: “Game on screen: downloads paused: N”. Works together with the “Pause during a game” setting.','These events always go to the log (the bell).']},
  {h:'Games'},
  {k:'game_pause',t:'sel',l:'Pause during a game',d:'Active downloads and seeds are paused while a game is running and resumed after it.',m:['“When the game is on screen”: paused while the game is on screen; if it is minimised, downloading continues. “When the game is running”: paused also while minimised, until the game is closed.','The manager sets the pause: torrents you stopped yourself are not started by it. A torrent started or added during a game stays as it is.','If the game state cannot be determined, no pause is set, and a pause that is already set is lifted after a minute.','Downloads resume 30 seconds after the game is closed (or minimised, depending on the setting), so that they do not jump back and forth when you visit the settings or start another game.'],o:[['off','Do not pause'],['screen','When the game is on screen'],['running','When the game is running']]},
- {h:'Transmission web interface (applies after the page is refreshed)'},
- {k:'web_openfolder',t:'sel',l:'“Open folder” item',d:'Opens the folder of a torrent in a file manager from its menu.',m:['The item appears in the torrent context menu (right click or long press) on the Transmission page and opens the folder of that torrent in BFpilot (port 5905) or PS5 Web File Manager (port 8888).','In a desktop browser the page opens in a new tab, on the console in the same window.'],o:[['off','Do not show'],['bfpilot','BFpilot'],['webfm','PS5 Web File Manager']]},
+ {h:'ps5torent+ web interface (applies after the page is refreshed)'},
+ {k:'web_openfolder',t:'sel',l:'“Open folder” item',d:'Opens the folder of a torrent in a file manager from its menu.',m:['The item appears in the torrent context menu (right click or long press) on the ps5torent+ page and opens the folder of that torrent in BFpilot (port 5905) or PS5 Web File Manager (port 8888).','In a desktop browser the page opens in a new tab, on the console in the same window.'],o:[['off','Do not show'],['bfpilot','BFpilot'],['webfm','PS5 Web File Manager']]},
  {k:'web_diskbar',t:'sel',l:'Show disk status',d:'A panel above the download list.',m:['“Show used”: disks that hold torrents and downloads. “Show active”: only disks that have running (not stopped) torrents.'],o:[['off','Do not show'],['all','Show used'],['active','Show active']]},
  {k:'web_icons',t:'sel',l:'Icons',d:'Toolbar buttons, menus and torrent icons.',o:[['color','Color'],['mono','Monochrome']]},
- {k:'web_theme',t:'sel',l:'Theme',o:[['dark','Dark'],['light','Light']]},
- {h:'Updates'},
- {k:'update_check',t:'bool',l:'Check for updates automatically',d:'Looks for a new version on GitHub at most once a day. Off: only the “Check now” button looks.'},
- {u:1}
+ {k:'web_theme',t:'sel',l:'Theme',o:[['dark','Dark'],['light','Light']]}
 ];
 var EXPERT_SCHEMA=[
  {h:'Ports'},
  {k:'settings_port',t:'int',l:'Port of this page',d:'1024–65535. If the port is busy, the next free one is used.',m:['The first free port starting from the one given is used; the address arrives in a notification. After saving, the page opens on the new port.']},
- {k:'daemon_port',t:'int',l:'Port of the Transmission web interface',d:'1024–65535. Changing it restarts Transmission: torrents are paused and resumed.'},
+ {k:'daemon_port',t:'int',l:'Port of the ps5torent+ web interface',d:'1024–65535. Changing it restarts ps5torent+: torrents are paused and resumed.'},
  {h:'Delays (seconds)'},
- {k:'wake_delay_seconds',t:'int',l:'Pause after waking from sleep',d:'Wait after the console wakes up before starting Transmission (0–300).'},
+ {k:'wake_delay_seconds',t:'int',l:'Pause after waking from sleep',d:'Wait after the console wakes up before starting ps5torent+ (0–300).'},
  {k:'poll_interval_seconds',t:'int',l:'Daemon polling period',d:'Torrent notifications arrive with this delay (1–600).'},
  {h:'Rest mode'},
  {k:'sleep_method',t:'sel',l:'Rest mode method',d:'How the console goes to rest mode.',m:['“System request”: the console goes to sleep the same way as if you chose it in the menu yourself (with an animation); if the system request is not available, the direct method is used.','“Direct”: the system state flag, as in ps5-linux-loader, the screen just goes dark.'],o:[['native','System request (recommended)'],['direct','Direct (system flag)']]},
  {h:'Log retention'},
  {k:'notifications_keep_days',t:'int',l:'Notifications (bell), days',d:'Entries older than this are deleted. 1–365.'},
- {k:'logs_keep_days',t:'int',l:'Debug logs, days',d:'The logs of the manager, daemon and Transmission, kept by day (1–90).'},
- {h:'Transmission (daemon)'},
- {k:'daemon_restart_after_seconds',t:'int',l:'Restart Transmission if it does not respond (s)',d:'Only when the network is working. 0 = do not restart (0–3600).'},
- {k:'daemon_network_restart_seconds',t:'int',l:'Restart Transmission after a network change (s)',d:'If Transmission does not respond after the network changed (0 = do not restart, 0–3600).',m:['A network change is: the network dropped and came back, the IP address changed or the console woke from rest mode.','If Transmission does not respond on the console’s current address, it is restarted after this many seconds (instead of waiting for the time above). If it responds, nothing is done.']},
- {k:'daemon_stop_grace_seconds',t:'int',l:'Wait for a graceful shutdown (s)',d:'How long to wait for Transmission to close before it is terminated by force (5–120).'}
+ {k:'logs_keep_days',t:'int',l:'Debug logs, days',d:'The logs of the manager, daemon and ps5torent+, kept by day (1–90).'},
+ {h:'ps5torent+ (daemon)'},
+ {k:'daemon_restart_after_seconds',t:'int',l:'Restart ps5torent+ if it does not respond (s)',d:'Only when the network is working. 0 = do not restart (0–3600).'},
+ {k:'daemon_network_restart_seconds',t:'int',l:'Restart ps5torent+ after a network change (s)',d:'If ps5torent+ does not respond after the network changed (0 = do not restart, 0–3600).',m:['A network change is: the network dropped and came back, the IP address changed or the console woke from rest mode.','If ps5torent+ does not respond on the console’s current address, it is restarted after this many seconds (instead of waiting for the time above). If it responds, nothing is done.']},
+ {k:'daemon_stop_grace_seconds',t:'int',l:'Wait for a graceful shutdown (s)',d:'How long to wait for ps5torent+ to close before it is terminated by force (5–120).'}
 ];
 var ALL=SCHEMA.concat(EXPERT_SCHEMA);
 var SLEEP_SCHEMA=[
@@ -48,7 +45,7 @@ var SLEEP_SCHEMA=[
  {k:'autosleep_timeout_minutes',t:'int',l:'Timeout (minutes)',d:'The action is performed after this time in any case (1–1440).',m:['The maximum time: after it, following the activation, the action is performed even if the downloads have not finished (for example, no seeders).']},
  {k:'sleep_notify_before',t:'bool',l:'Show a notification with a delay before the action',d:'Off: the action happens at once, without a notification.'},
  {k:'sleep_countdown_seconds',t:'int',l:'Delay (seconds)',d:'0 = at once. You can cancel on this page during the delay.'},
- {k:'keep_awake',t:'bool',l:'Do not let the console fall asleep by itself',d:'Keeps the console awake while an action is activated.',m:['Works only after you press Activate (auto sleep or auto power off): while it is active, Transmission tells the system every 10 minutes that the console is in use, so it does not fall asleep on its own timer. Without activation the system sleeps as usual.','The console settings may specify an automatic sleep time (at least 20 minutes), and without this option it can fire before everything is downloaded.']}
+ {k:'keep_awake',t:'bool',l:'Do not let the console fall asleep by itself',d:'Keeps the console awake while an action is activated.',m:['Works only after you press Activate (auto sleep or auto power off): while it is active, ps5torent+ tells the system every 10 minutes that the console is in use, so it does not fall asleep on its own timer. Without activation the system sleeps as usual.','The console settings may specify an automatic sleep time (at least 20 minutes), and without this option it can fire before everything is downloaded.']}
 ];
 var state=null,formBuilt=false,orig={};
 function $(id){return document.getElementById(id)}
@@ -70,7 +67,7 @@ function buildFields(f,schema,c,pre){f.innerHTML='';
   i.addEventListener(s.t==='bool'||s.t==='sel'?'change':'input',refreshButtons);
   r.appendChild(l);r.appendChild(i);f.appendChild(r);orig[s.k]=c[s.k]})}
 helpBtn($('asHead'),'When all downloads finish',['If all downloads are paused or removed, the action deactivates itself and the console does nothing.','The activation is not saved: after sleep, power off or a manager restart it is off. If the console woke up (including when it went to sleep by itself on its own timer), the activation is cleared as well: turn it on again.']);
-helpBtn($('iconHead'),'Icon on the “Media” tab',['The app registers a separate short process, transmission_i.elf, with the system (the Payload Manager method): if it hangs, the manager and Transmission are not affected, and there will be no automatic retries.','Installation takes a few seconds.']);
+helpBtn($('iconHead'),'Icon on the “Media” tab',['The app registers a separate short process, ps5torent+_i.elf, with the system (the Payload Manager method): if it hangs, the manager and ps5torent+ are not affected, and there will be no automatic retries.','Installation takes a few seconds.']);
 function diskClamp(){var w=$('f_low_disk_warn_gb'),c=$('f_low_disk_critical_gb');if(!w||!c)return;
  var wv=parseInt(w.value,10),cv=parseInt(c.value,10);if(isNaN(wv))return;
  var top=Math.max(0,wv-1);c.min=0;c.max=top;w.min=1;
@@ -129,11 +126,11 @@ function refreshButtons(){if(!formBuilt)return;var m=dirtyCount(ALL,'f_')+dirtyC
 function resetSchema(schema,pre){schema.forEach(function(s){if(!s.k)return;var e=$(pre+s.k);if(s.t==='bool')e.checked=!!orig[s.k];else e.value=orig[s.k]});sleepDeps();diskDeps();diskClamp();refreshButtons()}
 function buildForm(c){buildFields($('form'),SCHEMA,c,'f_');buildFields($('expertForm'),EXPERT_SCHEMA,c,'f_');buildFields($('sleepForm'),SLEEP_SCHEMA,c,'sf_');
  $('sf_sleep_notify_before').addEventListener('change',sleepDeps);sleepDeps();
- $('f_notify_low_disk_space').addEventListener('change',diskDeps);diskDeps();diskClampInit();$('updNow').onclick=updNowClick;if(updLastJ)updInfo(updLastJ);formBuilt=true;refreshButtons()}
+ $('f_notify_low_disk_space').addEventListener('change',diskDeps);diskDeps();diskClampInit();if($('updNow'))$('updNow').onclick=updNowClick;if(updLastJ)updInfo(updLastJ);formBuilt=true;refreshButtons()}
 function saveAll(){var ch={},n=0;[[ALL,'f_'],[SLEEP_SCHEMA,'sf_']].forEach(function(p){p[0].forEach(function(s){if(!s.k)return;var v=valOf(s,p[1]);if(v!==orig[s.k]){ch[s.k]=v;n++}})});
  if(!n)return;var m=$('saveMsg');
  api('/api/config',ch,function(c,j){if(c===200&&j&&j.ok){m.className='msg';var t=j.saved?'Saved':'Applied, but config.cfg was not written';
-   if(ch.daemon_port)t+='. Transmission is restarting with the new port.';
+   if(ch.daemon_port)t+='. ps5torent+ is restarting with the new port.';
    if(ch.settings_port)t+='. The page will open on the first free port starting from '+ch.settings_port+' (the address will arrive in a notification).';
    m.textContent=t;for(var k in ch)orig[k]=ch[k];msgUntil=Date.now()+4000;refreshButtons();setTimeout(refreshButtons,4100);
    if(ch.language){setTimeout(function(){location.reload()},900)}
@@ -147,10 +144,10 @@ function fmtMem(k){var m=k/1024;return m>=1024?(m/1024).toFixed(2)+' GiB':m.toFi
 function dmRender(d){var st=DM[d.state]||d.state;if(d.state==='running'&&d.pid)st+=' (pid: '+d.pid+(d.mem_kib>0?', memory: '+fmtMem(d.mem_kib):'')+')';if((d.state==='starting'||d.state==='restarting'||d.state==='stopping')&&d.since_age>=0)st+=' '+d.since_age+' s';if(d.state==='stopped'&&!d.desired_running)st='stopped manually';
  if(d.state==='not_responding'&&d.unresponsive_for>=0)st+=' '+d.unresponsive_for+' s';
  $('dmState').textContent=st;$('dmRow').style.display=d.state==='running'?'none':'';$('trLink').style.display=d.state==='running'?'inline':'none';var b=$('dmBtn'),run=(d.state==='running'||d.state==='not_responding');
- b.textContent=run?'Stop Transmission':'Start Transmission';b.className=run?'danger':'';b.disabled=!!d.busy;
+ b.textContent=run?'Stop ps5torent+':'Start ps5torent+';b.className=run?'danger':'';b.disabled=!!d.busy;
  var n=d.state==='stopped'&&!d.desired_running?'Stopped with the button: it will not start by itself until you start it.':(d.busy?'Please wait: an operation is in progress (starting may take up to a minute).':'');
- if(d.last_error&&d.state!=='running')n=(n?n+' ':'')+(d.busy?'The previous attempt failed: ':'The last start failed: ')+d.last_error+(d.busy?'':'. If starting does not work, restart Transmission.elf through Payload Manager.');
- if(d.state==='not_responding'){var bn='Transmission is busy: usually long disk work (for example, writing large files to a USB drive).';
+ if(d.last_error&&d.state!=='running')n=(n?n+' ':'')+(d.busy?'The previous attempt failed: ':'The last start failed: ')+d.last_error+(d.busy?'':'. If starting does not work, restart ps5torent+ through Payload Manager.');
+ if(d.state==='not_responding'){var bn='ps5torent+ is busy: usually long disk work (for example, writing large files to a USB drive).';
   if(d.stuck)bn+=' The process cannot be stopped: it is probably waiting for the disk. If the console has frozen, disconnect the USB drive.';
   else if(d.restart_in>=0)bn+=' If there is no answer, a forced restart in '+d.restart_in+' s.';
   n=(n?n+' ':'')+bn}
@@ -163,13 +160,13 @@ $('cfmCancel').onclick=function(){popClose($('cfmModal'));cfmCb=null};
 $('cfmOk').onclick=function(){var cb=cfmCb;popClose($('cfmModal'));cfmCb=null;if(cb)cb()};
 function dmDo(run){var m=$('dmMsg');m.className='msg';m.textContent='…';api('/api/daemon',{action:run?'stop':'start'},function(c,j){if(c===200){m.textContent=''}else{m.className='msg err';m.textContent=(j&&j.message)||'Error'}refresh()})}
 $('dmBtn').onclick=function(){var run=(state&&(state.daemon.state==='running'||state.daemon.state==='not_responding'));
- if(run){cfmAsk('Stop Transmission?','It will receive the termination signal: active torrents will be paused and resumed at the next start, and the ones you paused yourself will stay paused.','Stop',function(){dmDo(true)});return}
+ if(run){cfmAsk('Stop ps5torent+?','It will receive the termination signal: active torrents will be paused and resumed at the next start, and the ones you paused yourself will stay paused.','Stop',function(){dmDo(true)});return}
  dmDo(false)};
 function topRender(s){var mt=updMgrTag(),rdy=!!mt&&updLastJ.state==='ready',key=s.version+'|'+s.tr_version+'|'+s.ip+'|'+mt+'|'+(rdy?'r':'')+(updRestarting?'x':''),t=$('top');if(t._key===key)return;t._key=key;t.textContent='';
  t.appendChild(document.createTextNode('Version '+s.version));
  /* the link comes from the manager (updater.cc) and opens the update dialog: the offer, the progress, or "ready" with the Restart button */
  if(mt){t.appendChild(document.createTextNode(' ('));var a=document.createElement('a');a.href='#';a.onclick=function(ev){ev.preventDefault();updOpenDialog()};
-  a.textContent=rdy?(updRestarting?'Restarting Transmission…':'restart to update to'+' '+mt):'update available'+' '+mt;t.appendChild(a);t.appendChild(document.createTextNode(')'))}
+  a.textContent=rdy?(updRestarting?'Restarting ps5torent+…':'restart to update to'+' '+mt):'update available'+' '+mt;t.appendChild(a);t.appendChild(document.createTextNode(')'))}
  t.appendChild(document.createTextNode(' · Transmission '+s.tr_version+' · console address '+s.ip))}
 /* Release update: the manager checks GitHub (at most once a day), finds the file PLDMGR launched and downloads the new ELF. The page only shows the state.
    The dialog never opens by itself: it opens from the link "update available N" in the header or from the same words in the "Last check" row of the
@@ -178,7 +175,7 @@ var updTimer=null,updOpen=false,updUser=false,updLastJ=null,updRestarting=false;
 var UPD_RESULTS={latest:'Up to date',available:'Update available',notfound:'The running file was not found',failed:'Check failed'};
 function updReady(j){return !!j&&(j.state==='available'||j.state==='downloading'||j.state==='ready')} /* the manager has an update to offer */
 function updMgrTag(){return updReady(updLastJ)?updLastJ.latest:''}
-function updDate(sec){var d=new Date(sec*1000),loc=state&&state.config&&state.config.language==='ru'?'ru-RU':undefined; /* the language of the page, not of the browser */
+function updDate(sec){var d=new Date(sec*1000),loc=state&&state.config&&state.config.language==='ru'?'ru-RU':state.config.language==='uk'?'uk-UA':undefined; /* the language of the page, not of the browser */
  try{return d.toLocaleString(loc,{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(e){return d.toLocaleString()}}
 function updSay(t){$('updStatus').textContent=t;var e=$('updLast');if(e)e.textContent=t}
 /* The "Last check" row of the Settings card: when the manager last asked GitHub and how it ended; with an update it holds the link that opens the dialog, and when the
@@ -244,7 +241,7 @@ function updRestartNow(){if(updRestarting)return;updRestarting=true;if(state)top
   if(!updOpen&&updLastJ){updOpen=true;popOpen($('updModal'),'flex');updView(updLastJ)} /* wherever the click came from, the reason is shown */
   updSay(t);if(state)topRender(state)}
  api('/api/update',{action:'restart'},function(c,j){if(c!==200||!j||!j.ok){back((j&&j.message)||'Could not restart');return}
-  var before=state&&state.built,end=Date.now()+90000;updSay('Restarting Transmission…');
+  var before=state&&state.built,end=Date.now()+90000;updSay('Restarting ps5torent+…');
   (function wait(){
    if(Date.now()>end){back('The update timed out. Reload the page and try again.');return}
    api('/api/update',null,function(c1,j1){
@@ -262,7 +259,7 @@ function render(s){state=s;$('fdCard').classList.toggle('fd-mono',s.config.web_i
  if(!polled)t+=kv('Torrents','-')+kv('Speed','-');
  else t+=kv('Torrents',torrentsLine(st))+kv('Speed',speedLine(st));
  $('status').innerHTML=t;
- $('dgStatus').innerHTML=kv('Transmission',$('dmState').textContent)+kv('Manager is running',fmt(s.uptime))+kv('Last poll',polled?st.last_poll_age+' s ago':'-');
+ $('dgStatus').innerHTML=kv('ps5torent+',$('dmState').textContent)+kv('Manager is running',fmt(s.uptime))+kv('Last poll',polled?st.last_poll_age+' s ago':'-');
  if($('iconState')){var ic=s.icon;$('iconState').textContent=ic.busy?'in progress…':(ic.installed?'Installed':'not installed');
   $('iconInstall').disabled=!!ic.busy;$('iconRemove').disabled=!!ic.busy;var im=$('iconMsg');
   if(ic.error&&!ic.busy){im.className='msg err';im.textContent=ic.error}else if(!ic.busy&&im.className.indexOf('err')>=0){im.className='msg';im.textContent=''}}
@@ -282,7 +279,7 @@ function sleepRender(s){var a=s.autosleep,sl=s.sleep,busy=sl.phase!=='idle';
  $('asHint').textContent=a.armed?('Active downloads now: '+a.downloading+'. Time left until the forced action: '+hm(a.timeout_remaining)+'.'):(!a.can_arm?'There are no active downloads: it cannot be activated.':(dirty?'First save the changed settings (the “Save” button at the top right).':'Active downloads: '+a.downloading+'.'));
  $('sleepCount').style.display=busy?'block':'none';
  var po=!!(s.config&&s.config.autosleep_action==='poweroff'&&!sl.manual);
-  $('sleepLine').textContent=sl.phase==='countdown'?((po?'Power off in ':'Sleep in ')+sl.remaining+' s.'):(sl.phase==='stopping'?(po?'Stopping Transmission before power off…':'Stopping Transmission before sleep…'):(po?'Turning the console off…':'Going to sleep…'));
+  $('sleepLine').textContent=sl.phase==='countdown'?((po?'Power off in ':'Sleep in ')+sl.remaining+' s.'):(sl.phase==='stopping'?(po?'Stopping ps5torent+ before power off…':'Stopping ps5torent+ before sleep…'):(po?'Turning the console off…':'Going to sleep…'));
  $('sleepCancel').style.display=sl.phase==='countdown'?'inline-block':'none';
 }
 var quitting=false,quitTimer=null,quitDeadline=0;
@@ -290,10 +287,10 @@ function quitShow(title,text,closable){$('quitDone').classList.toggle('red',!!cl
  $('quitDoneText').style.display=text?'block':'none';$('quitDoneText').textContent=text;$('quitClose').style.display=closable?'inline-block':'none'}
 function quitPoll(){
  if(!quitting)return;
- if(Date.now()>=quitDeadline){quitting=false;quitShow('Transmission is still running','It did not close within 1 minute. Check the log or the console notifications; the page can be closed.',true);refresh();return}
+ if(Date.now()>=quitDeadline){quitting=false;quitShow('ps5torent+ is still running','It did not close within 1 minute. Check the log or the console notifications; the page can be closed.',true);refresh();return}
  api('/api/state',null,function(c){
   if(!quitting)return;
-  if(c===0){quitShow('Transmission has closed','');return}
+  if(c===0){quitShow('ps5torent+ has closed','');return}
   quitTimer=setTimeout(quitPoll,1000)},3000)}
 $('quitBtn').onclick=function(ev){ev.stopPropagation();popOpen($('quitModal'),'flex');$('quitCancel').focus()};
 $('quitCancel').onclick=function(){popClose($('quitModal'))};
@@ -301,7 +298,7 @@ $('quitClose').onclick=function(){popClose($('quitDone'))};
 $('quitConfirm').onclick=function(){popClose($('quitModal'));
  api('/api/quit',{},function(c,j){if(c===200&&j&&j.ok){
    quitting=true;$('quitDone').classList.remove('red');$('quitSpin').style.display='inline-block';$('quitClose').style.display='none';
-   $('quitDoneTitle').textContent='Transmission is closing';
+   $('quitDoneTitle').textContent='ps5torent+ is closing';
    $('quitDoneText').style.display='block';
    $('quitDoneText').textContent='Downloads are being paused and the daemon is shutting down. This takes a few seconds.';
    popOpen($('quitDone'),'flex');quitDeadline=Date.now()+60000;quitTimer=setTimeout(quitPoll,1200)
@@ -310,7 +307,7 @@ $('asArm').onchange=function(){slideShow($('asBox'),this.checked,'block')};
 /* Sleep and power-off warnings are shown in a dialog when “Activate” is pressed (they used to sit on the page) */
 var ACT_SLEEP='These warnings are not a formality. Putting the console into rest mode from a payload was not tested on all firmware versions and uses an undocumented method.';
 var ACT_KSTUFF='kstuff is running now. According to the ps5-linux-loader description, with etaHEN/kstuff enabled the console may hang instead of sleeping.';
-var ACT_OFF='Power off: the console is turned off by the same system call as in PS5-Power-Payloads-Project (a reboot call with the HALT and POWEROFF flags), without the normal system shutdown procedure. Before that Transmission is stopped cleanly (files are closed), and the kernel itself flushes the disk buffers at power off, but other applications and system services will not have time to close. If your data matters (disk writes, game saves), use rest mode or turn the console off normally.';
+var ACT_OFF='Power off: the console is turned off by the same system call as in PS5-Power-Payloads-Project (a reboot call with the HALT and POWEROFF flags), without the normal system shutdown procedure. Before that ps5torent+ is stopped cleanly (files are closed), and the kernel itself flushes the disk buffers at power off, but other applications and system services will not have time to close. If your data matters (disk writes, game saves), use rest mode or turn the console off normally.';
 function actPoweroff(){return !!(state&&state.config&&state.config.autosleep_action==='poweroff')}
 function actOpen(){var po=actPoweroff(),body=$('actBody');body.innerHTML='';
  function p(t){var e=document.createElement('p');e.textContent=t;body.appendChild(e)}
@@ -356,7 +353,7 @@ $('bell').onclick=function(ev){ev.stopPropagation();notifOpen=!notifOpen;if(noti
 $('bellPanel').onclick=function(ev){ev.stopPropagation()};
 document.addEventListener('click',function(){if(notifOpen){notifOpen=false;popClose($('bellPanel'));bellRender()}});
 function iconAct(a){var m=$('iconMsg');m.className='msg';m.textContent='';api('/api/icon',{action:a},function(c,j){if(c!==200){m.className='msg err';m.textContent=(j&&j.message)||'Error'}refresh()})}
-if($('iconInstall')){$('iconInstall').onclick=function(){iconAct('install')};$('iconRemove').onclick=function(){cfmAsk('Remove the icon?','The Transmission icon on the “Media” tab will be removed.','Remove',function(){iconAct('remove')},false)}}
+if($('iconInstall')){$('iconInstall').onclick=function(){iconAct('install')};$('iconRemove').onclick=function(){cfmAsk('Remove the icon?','The ps5torent+ icon on the “Media” tab will be removed.','Remove',function(){iconAct('remove')},false)}}
 $('sleepCancel').onclick=function(){api('/api/sleep',{action:'cancel'},function(){refresh()})};
 /* Diagnostics: one button. The console browser cannot save a file, so the manager writes /data/Transmission/report.txt and the page says where; any other browser downloads the report. */
 function dgSay(t,bad){var e=$('dgMsg');e.textContent=t;e.className='help'+(bad?' err':'');e.style.display=t?'block':'none'}
@@ -427,7 +424,7 @@ function fdWarn(reason,fs,confirm){var fsw=reason==='fs',body=$('fdWarnBody');bo
   $('fdModal').classList.remove('red');$('fdConfirm').style.display='none';$('fdCancel').textContent='Got it';popOpen($('fdModal'),'flex');$('fdCancel').focus();return}
  function p(text,boldFirst){var e=document.createElement('p');if(boldFirst){var b=document.createElement('b');b.textContent=boldFirst;e.appendChild(b);e.appendChild(document.createTextNode(' '+text))}else e.textContent=text;body.appendChild(e)}
  if(fsw){$('fdWarnTitle').textContent='A drive with the {1} file system: freezes are possible'.replace('{1}',fs||'exFAT');
-  p('Drives with the exFAT and FAT32 file systems have no “sparse” files. When a torrent downloads pieces in a random order, the system fills the whole gap before the next piece with zeros; during that time Transmission does not respond, and sometimes the whole console hangs. We soften this with the “Fix for USB drives” (pieces are downloaded in order), but the speed is lower.');
+  p('Drives with the exFAT and FAT32 file systems have no “sparse” files. When a torrent downloads pieces in a random order, the system fills the whole gap before the next piece with zeros; during that time ps5torent+ does not respond, and sometimes the whole console hangs. We soften this with the “Fix for USB drives” (pieces are downloaded in order), but the speed is lower.');
   p('Format the drive with the console itself for use by the PS5 system (Settings → Storage): then it gets the UFS file system and there will be no problems. Warning: formatting deletes all data on the drive.','Best of all:');
   if(confirm)p('Add the folder on this drive anyway?')}
  else{$('fdWarnTitle').textContent='Internal drive: better not to do this';
@@ -451,7 +448,7 @@ function umState(state,data){var body=$('umBody');body.innerHTML='';$('umHolders
  else if(state==='busy'){$('umTitle').textContent='The drive is busy';umText('Could not unmount: someone is using the drive right now.');
   var h=data.holders||[],box=$('umHolders');box.style.display='block';
   var hd=document.createElement('div');hd.className='um-hd';hd.textContent=h.length?'Who is holding the drive:':'Could not find out who is holding the drive (most likely the system).';box.appendChild(hd);
-  var KIND={system:'System',app:'Application',ours:'Transmission'};
+  var KIND={system:'System',app:'Application',ours:'ps5torent+'};
   h.forEach(function(x){var r=document.createElement('div');r.className='um-row';var k=document.createElement('b');k.textContent=KIND[x.kind]||KIND.app;r.appendChild(k);
    r.appendChild(document.createTextNode(': '));r.appendChild(document.createTextNode('{1} (pid {2}), open files: {3}'.replace('{1}',x.name).replace('{2}',x.pid).replace('{3}',x.count)));if(x.sample){var s=document.createElement('div');s.className='um-sample';s.textContent=x.sample;r.appendChild(s)}box.appendChild(r)});
   umText('Forced eject first flushes the data to the drive and then detaches it. It is safe if nothing is being copied from the drive right now; if some operation was still running, it will be interrupted.');

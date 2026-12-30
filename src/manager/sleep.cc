@@ -4,6 +4,11 @@
 
 #include "core_internal.h"
 
+namespace ps5tm_ui
+{
+bool files_job_running(); // files.cc
+}
+
 namespace ps5tm_core
 {
 
@@ -224,7 +229,7 @@ void sleep_tick(long now, bool have_ip, bool resumed)
         shim_log("sleep: the console woke up: auto-sleep switched off");
         journal_event(ps5tm_tr("me_j_woke"));
     }
-    if (g_sl.armed.load() && g_sl.phase.load() == SleepIdle)
+    if (g_sl.armed.load() && g_sl.phase.load() == SleepIdle && !ps5tm_ui::files_job_running()) // unpacking is not interrupted
     {
         int reason = -1;
         if (now >= g_sl.timeout_at.load())

@@ -39,10 +39,10 @@ namespace
 
 // ---------------------------------------------------------------- configuration
 
-constexpr char const* DefaultApi = "https://api.github.com/repos/gorodtsovandrey-arch/Transmission-PS5/releases/latest";
-constexpr char const* DefaultReleases = "https://github.com/gorodtsovandrey-arch/Transmission-PS5/releases/download";
-constexpr char const* DefaultTag = "https://github.com/gorodtsovandrey-arch/Transmission-PS5/releases/tag/";
-constexpr char const* DefaultSource = "https://github.com/gorodtsovandrey-arch/Transmission-PS5/releases";
+constexpr char const* DefaultApi = ""; // no release source in this build
+constexpr char const* DefaultReleases = ""; // no release source in this build
+constexpr char const* DefaultTag = ""; // no release source in this build
+constexpr char const* DefaultSource = ""; // no release source in this build
 constexpr char const* DefaultHistory = "http://127.0.0.1:8084/history_list";
 constexpr char const* DefaultElfldr = "127.0.0.1:9021";
 constexpr char const* PayloadsDir = "/data/pldmgr/payloads";
@@ -66,7 +66,7 @@ static std::string env_or(char const* name, char const* fallback)
 static bool updates_disabled()
 {
     char const* value = std::getenv("PS5TM_NO_UPDATE");
-    return value && value[0];
+    return (value && value[0]) || !std::getenv("PS5TM_UPDATER_API"); // this build has no release source of its own
 }
 
 static std::string api_url() { return env_or("PS5TM_UPDATER_API", DefaultApi); }
@@ -1463,6 +1463,10 @@ std::string updater_action(std::string const& body)
     std::string const& action = args["action"];
     if (action == "check")
     {
+        if (api_url().empty())
+        {
+            return "{\"ok\":false,\"message\":\"updates are switched off in this build\"}";
+        }
         {
             std::lock_guard<std::mutex> lock{ g_mu };
             if (g_phase == Phase::Checking || g_phase == Phase::Downloading)

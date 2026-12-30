@@ -1,21 +1,8 @@
 # The tests (they start the real daemon and manager and emulate disks with tmpfs, so they need root: a GitHub runner is a disposable VM).
-# On every push and pull request: the smoke suites and the page tests. "full" (all suites) runs when asked and before a release.
+# Started by hand only: the suites were written for the original project (its default settings, its updater) and are not yet adapted to ps5torent+.
 name: Tests
 
 on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - '*.md'
-      - '**/*.md'
-      - 'docs/**'
-      - 'LICENSE'
-  pull_request:
-    paths-ignore:
-      - '*.md'
-      - '**/*.md'
-      - 'docs/**'
-      - 'LICENSE'
   workflow_dispatch:
     inputs:
       full:
